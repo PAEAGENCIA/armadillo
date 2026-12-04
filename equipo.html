@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis horas Armadillo">
+<title>Mis horas · Armadillo</title>
+<style>
+:root{
+  --bg:#F5F5F7; --card:#FFFFFF; --text:#1D1D1F; --text2:#6E6E73; --text3:#AEAEB2;
+  --sep:rgba(60,60,67,.13); --fill:rgba(118,118,128,.12); --fill2:rgba(118,118,128,.08);
+  --accent:#1F6F6B; --verde:#2FB457; --verde-tint:rgba(47,180,87,.22); --red:#FF3B30;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#000; --card:#1C1C1E; --text:#F5F5F7; --text2:#98989D; --text3:#636366;
+  --sep:rgba(84,84,88,.55); --fill:rgba(118,118,128,.24); --fill2:rgba(118,118,128,.16);
+  --accent:#3FA39D; --red:#FF453A; --shadow:none; color-scheme:dark }}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px;border-radius:10px}
+.wrap{max-width:620px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));display:grid;gap:14px}
+header small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);font-weight:600}
+header h1{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+header p{color:var(--text2);font-size:14.5px;margin-top:4px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px}
+.etq{font-size:13px;color:var(--text2);font-weight:600;margin-bottom:8px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:11px;padding:3px;gap:3px}
+.seg button{height:38px;border-radius:9px;font-size:15px;font-weight:600;color:var(--text2)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.modo button[aria-pressed="true"][data-modo="S"]{background:var(--verde);color:#fff}
+.seg.modo button[aria-pressed="true"][data-modo="T"]{background:var(--verde-tint);color:#1C7A3A}
+.semana{display:flex;align-items:center;gap:8px}
+.semana b{flex:1;text-align:center;font-size:16px}
+.semana button{width:38px;height:38px;border-radius:50%;background:var(--fill);color:var(--accent);font-size:20px;font-weight:600}
+.semana button:disabled{opacity:.3;cursor:default}
+.ayuda{font-size:13.5px;color:var(--text2)}
+.dias-rap{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.dias-rap button{height:34px;padding:0 12px;border-radius:99px;background:var(--fill2);font-size:13.5px;font-weight:500;color:var(--accent)}
+.barra{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--sep);padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.barra div{max-width:620px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.barra span{flex:1;font-size:13.5px;color:var(--text2)}
+.btn{height:46px;padding:0 22px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:15.5px}
+.btn:disabled{opacity:.4;cursor:default}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14.5px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.si{opacity:1}
+.error{text-align:center;padding:60px 20px;color:var(--text2)}
+.error b{display:block;color:var(--text);font-size:18px;margin-bottom:6px}
+.aviso{background:rgba(181,128,63,.13);border-radius:12px;padding:10px 14px;font-size:14px}
+.otros{font-size:13.5px;color:var(--text2);display:grid;gap:4px}
+.otros b{color:var(--text);font-weight:600}
+/* ---------- Calendario de disponibilidad ---------- */
+.dgrid{display:grid;grid-template-columns:40px repeat(var(--dcols,6),minmax(0,1fr));gap:3px;font-size:12px;line-height:1.1}
+.dgrid .dh{text-align:center;padding:0 0 5px}
+.dgrid .dh small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:#8E8E93;font-weight:600;margin-bottom:2px}
+.dgrid .dh b{font-size:15px;font-weight:700;display:inline-block;min-width:24px;padding:2px 4px;border-radius:99px}
+.dgrid .dh.hoy b{color:#fff;background:#FF3B30}
+.dgrid .dl{font-size:10.5px;color:#8E8E93;text-align:right;padding-right:5px;align-self:center;white-space:nowrap}
+.dgrid .dc{height:30px;border-radius:7px;background:rgba(118,118,128,.13);display:grid;place-items:center;font-weight:700;font-size:11.5px;line-height:1;font-family:inherit;letter-spacing:.04em;color:#fff;position:relative;border:0;padding:0;min-width:0}
+.dgrid .dc.s{background:#2FB457}
+.dgrid .dc.t{background:rgba(47,180,87,.22);color:#1C7A3A}
+.dgrid .dc.dom:not(.s):not(.t){background:rgba(60,60,67,.32)}
+.dgrid .dh.dom small,.dgrid .dh.dom b{opacity:.55}
+.dgrid .dc.pas{opacity:.35;filter:grayscale(1)}
+.dgrid .dc.sel{box-shadow:0 0 0 2.5px var(--text,#1D1D1F)}
+.dgrid .dc i{position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.85)}
+.dgrid .dc.t i{background:#2FB457}
+.dgrid button.dc{cursor:pointer}
+.dgrid button.dc:hover{filter:brightness(1.07)}
+.dley{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:#8E8E93;margin-top:9px}
+.dley i{display:inline-block;width:10px;height:10px;border-radius:3px;background:rgba(118,118,128,.2);margin-right:5px;vertical-align:-1px}
+.dley i.s{background:#2FB457}.dley i.t{background:rgba(47,180,87,.3)}
+@media (prefers-color-scheme:dark){.dgrid .dc.t{color:#7EE29A}.dgrid .dc{background:rgba(118,118,128,.22)}}
+
+.dnav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dnav b{flex:1;text-align:center;font-size:15px;font-weight:600}
+.dnav button{width:34px;height:34px;border-radius:50%;background:rgba(118,118,128,.12);color:var(--accent);font-size:19px;font-weight:600;flex:none}
+.dnav button:disabled{opacity:.3;cursor:default}
+.dres{font-size:13.5px;color:var(--text2);margin-top:8px}
+
+.dgrid .dc{height:34px}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><div class="error"><b>Cargando…</b></div></main>
+<div class="barra" id="barra" hidden><div><span id="estado">Sin cambios</span><button class="btn" id="guardar" disabled>Guardar</button></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ============ CONFIGURACIÓN ============ */
+const API = "https://script.google.com/macros/s/AKfycbxaxYx2Esw2nu3v2PPYmvPWl3ipeXG1lczlPagHxst3H0MCP9V8NTSFjdcW4AZm1ksF/exec";
+/* ======================================= */
+/* ---------- Disponibilidad del equipo en showroom y taller (mismo bloque en equipo, cola, asesor y crm) ---------- */
+const DISP_EQUIPO = [{ id: "Daniel", nombre: "Ing. Daniel García", corto: "Daniel", ini: "D" }, { id: "Omar", nombre: "Arq. Omar", corto: "Omar", ini: "O" }];
+const DISP_HORAS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];   /* cada bloque es de una hora: 9 = de 9 a 10; de 7 am a 9 pm */
+const DISP_LUGAR = { S: "Showroom", T: "Taller" };
+const dIso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function dLunes(off){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + off * 7); return d; }
+function dSemana(off){ const l = dLunes(off); return Array.from({ length: 7 }, (_, i) => { const d = new Date(l); d.setDate(l.getDate() + i); return d; }); }
+function dSemanaDe(fecha){ const [a, m, d] = fecha.split("-").map(Number), f = new Date(a, m - 1, d); f.setDate(f.getDate() - (f.getDay() + 6) % 7); return Math.round((f - dLunes(0)) / (7 * 864e5)); }
+const dHora = h => (h % 12 || 12) + (h < 12 || h === 24 ? " am" : " pm");
+function dParse(s){ const o = {}; String(s || "").split(",").forEach(x => { const m = x.match(/^(\d{1,2}):([ST])$/); if(m) o[m[1]] = m[2]; }); return o; }
+function dTexto(o){ return Object.keys(o).map(Number).sort((a, b) => a - b).map(h => h + ":" + o[h]).join(","); }
+function dQuien(disp, fecha, hora){ const dia = disp[fecha] || {}; return DISP_EQUIPO.map(p => ({ p, l: dParse(dia[p.id])[hora] })).filter(x => x.l); }
+function dRangos(o){ const r = []; Object.keys(o).map(Number).sort((a, b) => a - b).forEach(h => { const u = r[r.length - 1]; if(u && u.l === o[h] && u.fin === h) u.fin = h + 1; else r.push({ l: o[h], ini: h, fin: h + 1 }); }); return r; }
+/* "Daniel en showroom de 10 am a 1 pm · Omar en taller de 9 am a 6 pm" */
+function dResumen(disp, fecha, soloLugar){
+  const dia = disp[fecha] || {}, partes = [];
+  DISP_EQUIPO.forEach(p => dRangos(dParse(dia[p.id])).filter(r => !soloLugar || r.l === soloLugar)
+    .forEach(r => partes.push(`${p.corto} en ${DISP_LUGAR[r.l].toLowerCase()} de ${dHora(r.ini)} a ${dHora(r.fin)}`)));
+  return partes.join(" · ");
+}
+const dTitulo = sem => { const f = d => d.toLocaleDateString("es-MX", { day: "numeric", month: "short" }).replace(".", ""); return `${f(sem[0])} al ${f(sem[sem.length - 1])}`; };
+/* Calendario semanal: gris apagado = nadie; verde = alguien en showroom; verde claro = solo en taller.
+   opts.clic: las horas con showroom son botones (data-dfecha, data-dhora) para elegirlas. opts.marca: { fecha, hora } resaltada. */
+function dTabla(disp, sem, opts = {}){
+  const hoy = dIso(new Date()), hAhora = new Date().getHours();
+  let h = `<div class="dgrid" style="--dcols:${sem.length}"><span></span>` + sem.map(d =>
+    `<span class="dh${dIso(d) === hoy ? " hoy" : ""}${d.getDay() === 0 ? " dom" : ""}"><small>${d.toLocaleDateString("es-MX", { weekday: "short" }).replace(".", "")}</small><b>${d.getDate()}</b></span>`).join("");
+  DISP_HORAS.forEach(hr => {
+    h += `<span class="dl">${dHora(hr)}</span>`;
+    sem.forEach(d => {
+      const f = dIso(d), q = dQuien(disp, f, hr), s = q.filter(x => x.l === "S"), t = q.filter(x => x.l === "T");
+      const pasada = f < hoy || (f === hoy && hr < hAhora);
+      const cls = (s.length ? "s" : t.length ? "t" : "") + (d.getDay() === 0 ? " dom" : "") + (pasada ? " pas" : "") + (opts.marca && opts.marca.fecha === f && Number(opts.marca.hora) === hr ? " sel" : "");
+      const txt = (s.length ? s : t).map(x => x.p.ini).join(" ");
+      const tit = q.length ? q.map(x => `${x.p.corto} en ${DISP_LUGAR[x.l].toLowerCase()}`).join(", ") : "Nadie";
+      const boton = opts.clic && s.length && !pasada;
+      h += boton ? `<button class="dc ${cls}" data-dfecha="${f}" data-dhora="${hr}" title="${dHora(hr)}: ${tit}" aria-label="${d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric" })}, ${dHora(hr)}: ${tit}">${txt}${t.length ? "<i></i>" : ""}</button>`
+        : `<span class="dc ${cls}" title="${dHora(hr)}: ${tit}">${txt}${s.length && t.length ? "<i></i>" : ""}</span>`;
+    });
+  });
+  return h + `</div><div class="dley"><span><i class="s"></i>Showroom</span><span><i class="t"></i>Taller</span><span><i></i>Nadie</span><span>D = Daniel · O = Omar</span></div>`;
+}
+/* Datos de ejemplo para los modos demo. */
+function dDemo(){ const o = {}; dSemana(-1).concat(dSemana(0), dSemana(1), dSemana(2)).forEach(d => { const f = dIso(d), w = d.getDay();
+  if(w >= 1 && w <= 5){ o[f] = { Omar: w % 2 ? "10:S,11:S,12:S,13:S,15:T,16:T" : "9:T,10:T,11:T,12:T" }; if(w === 2 || w === 4) o[f].Daniel = "11:S,12:S,13:S,14:S"; } }); return o; }
+
+const $ = id => document.getElementById(id);
+const K = new URLSearchParams(location.search).get("k") || "";
+const DEMO = K === "demo";
+const store = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} } };
+let yo = store.get("ad_equipo_yo") || "", semana = 0, modo = "S", disp = {}, mios = {}, sucio = false, guardando = false, cargadas = {};
+
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("si"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("si"), 2600); }
+async function api(params){
+  if(DEMO) return demoApi(params);
+  const r = await fetch(API + "?" + new URLSearchParams(Object.assign({ k: K }, params)), { cache: "no-store" });
+  return r.json();
+}
+/* Carga la semana visible y la anterior (para "Copiar la semana pasada"). */
+async function cargar(){
+  const sem = dSemana(semana), ant = dSemana(semana - 1);
+  const r = await api({ accion: "disp", desde: dIso(ant[0]), hasta: dIso(sem[sem.length - 1]) });
+  if(!r.ok){ $("app").innerHTML = `<div class="error"><b>Este link no funciona</b>Pídele a Raúl el link otra vez.</div>`; $("barra").hidden = true; return false; }
+  Object.assign(disp, r.dias); [...ant, ...sem].forEach(d => { const f = dIso(d); if(!r.dias[f]) delete disp[f]; cargadas[f] = true; });
+  if(!sucio) mios = copiarMios(sem);
+  return true;
+}
+function copiarMios(sem){ const o = {}; sem.forEach(d => { const f = dIso(d); o[f] = dParse((disp[f] || {})[yo]); }); return o; }
+
+function pintar(){
+  if(!yo){
+    $("barra").hidden = true;
+    $("app").innerHTML = `<header><small>Armadillo Diseño</small><h1>Mis horas</h1><p>Marca cuándo vas a estar en el showroom o en el taller. Romo lo ve para agendar recorridos y presentaciones de propuesta.</p></header>
+      <div class="card"><p class="etq">¿Quién eres?</p><div class="seg">${DISP_EQUIPO.map(p => `<button data-yo="${p.id}" aria-pressed="false">${p.nombre}</button>`).join("")}</div></div>`;
+    document.querySelectorAll("[data-yo]").forEach(b => b.onclick = async () => { yo = b.dataset.yo; store.set("ad_equipo_yo", yo); mios = copiarMios(dSemana(semana)); pintar(); });
+    return;
+  }
+  const sem = dSemana(semana), p = DISP_EQUIPO.find(x => x.id === yo);
+  /* Lo que ve Romo = lo guardado del resto + lo que tú estás marcando. */
+  const vista = {};
+  sem.forEach(d => { const f = dIso(d); vista[f] = Object.assign({}, disp[f] || {}, { [yo]: dTexto(mios[f] || {}) }); });
+  let h = DEMO ? `<div class="aviso"><b>Ejemplo.</b> Así se ve el link del equipo. No guarda nada.</div>` : "";
+  h += `<header><small>Armadillo Diseño · ${p.nombre} · <button id="cambiar" style="color:var(--accent);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase">Cambiar</button></small><h1>Mis horas</h1>
+    <p>Toca las horas en que vas a estar. Lo que dejes en gris, Romo no lo agenda.</p></header>`;
+  h += `<div class="card"><p class="etq">Voy a estar en</p><div class="seg modo"><button data-modo="S" aria-pressed="${modo === "S"}">Showroom</button><button data-modo="T" aria-pressed="${modo === "T"}">Taller</button></div></div>`;
+  h += `<div class="card"><div class="semana"><button id="ant" aria-label="Semana anterior" ${semana <= 0 ? "disabled" : ""}>‹</button><b>${semana === 0 ? "Esta semana" : semana === 1 ? "La próxima semana" : "Semana"} · ${dTitulo(sem)}</b><button id="sig" aria-label="Semana siguiente" ${semana >= 6 ? "disabled" : ""}>›</button></div></div>`;
+  h += `<div class="card"><div id="grid">${tablaMia(sem)}</div>
+    <p class="ayuda" style="margin-top:10px">Toca una hora para marcarla o quitarla. Toca el día arriba para marcarlo completo de 10 a 5.</p>
+    <div class="dias-rap"><button id="copiar">Copiar la semana pasada</button><button id="limpiar">Borrar esta semana</button></div></div>`;
+  const otros = DISP_EQUIPO.filter(x => x.id !== yo).map(o => {
+    const r = sem.map(d => { const t = dRangos(dParse((disp[dIso(d)] || {})[o.id])); return t.length ? `<b>${d.toLocaleDateString("es-MX", { weekday:"short", day:"numeric" }).replace(".", "")}:</b> ${t.map(x => `${DISP_LUGAR[x.l].toLowerCase()} ${dHora(x.ini)}–${dHora(x.fin)}`).join(", ")}` : ""; }).filter(Boolean);
+    return `<div class="card"><p class="etq">${o.nombre} esta semana</p><div class="otros">${r.length ? r.map(x => `<span>${x}</span>`).join("") : "<span>Todavía no marca horas.</span>"}</div></div>`;
+  }).join("");
+  h += otros;
+  $("app").innerHTML = h;
+  $("barra").hidden = false; estado();
+  $("cambiar").onclick = () => { if(sucio && !confirmarSalir()) return; yo = ""; sucio = false; pintar(); };
+  document.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => { modo = b.dataset.modo; pintar(); });
+  $("ant").onclick = () => moverSemana(-1); $("sig").onclick = () => moverSemana(1);
+  $("copiar").onclick = () => {
+    const ant = dSemana(semana - 1); let n = 0;
+    sem.forEach((d, i) => { const o = dParse((disp[dIso(ant[i])] || {})[yo]); n += Object.keys(o).length; mios[dIso(d)] = o; });
+    if(!n){ toast("La semana pasada no tenías horas marcadas."); return; }
+    sucio = true; pintar(); toast("Copiada. Revisa y toca Guardar.");
+  };
+  $("limpiar").onclick = () => { sem.forEach(d => mios[dIso(d)] = {}); sucio = true; pintar(); };
+  conectarGrid(sem);
+}
+/* Mi calendario editable: cada hora es un botón. */
+function tablaMia(sem){
+  const hoy = dIso(new Date()), hAhora = new Date().getHours();
+  let h = `<div class="dgrid" style="--dcols:${sem.length}"><span></span>` + sem.map(d => { const f = dIso(d);
+    return `<button class="dh${f === hoy ? " hoy" : ""}${d.getDay() === 0 ? " dom" : ""}" data-dia="${f}" ${f < hoy ? "disabled" : ""} aria-label="Marcar ${d.toLocaleDateString("es-MX", { weekday:"long", day:"numeric" })} completo"><small>${d.toLocaleDateString("es-MX", { weekday:"short" }).replace(".", "")}</small><b>${d.getDate()}</b></button>`; }).join("");
+  DISP_HORAS.forEach(hr => {
+    h += `<span class="dl">${dHora(hr)}</span>`;
+    sem.forEach(d => { const f = dIso(d), l = (mios[f] || {})[hr], pas = f < hoy;
+      h += `<button class="dc ${l === "S" ? "s" : l === "T" ? "t" : ""}${d.getDay() === 0 ? " dom" : ""}${pas ? " pas" : ""}" data-f="${f}" data-h="${hr}" ${pas ? "disabled" : ""} aria-pressed="${!!l}" aria-label="${d.toLocaleDateString("es-MX", { weekday:"long" })} ${dHora(hr)}: ${l ? DISP_LUGAR[l] : "sin marcar"}">${l === "S" ? "S" : l === "T" ? "T" : ""}</button>`; });
+  });
+  return h + `</div><div class="dley"><span><i class="s"></i>Showroom</span><span><i class="t"></i>Taller</span><span><i></i>No estoy</span></div>`;
+}
+function conectarGrid(sem){
+  document.querySelectorAll("[data-f]").forEach(b => b.onclick = () => {
+    const f = b.dataset.f, hr = b.dataset.h, o = mios[f] = mios[f] || {};
+    if(o[hr] === modo) delete o[hr]; else o[hr] = modo;
+    sucio = true; $("grid").innerHTML = tablaMia(sem); conectarGrid(sem); estado();
+  });
+  document.querySelectorAll("[data-dia]").forEach(b => b.onclick = () => {
+    const f = b.dataset.dia, o = mios[f] = mios[f] || {}, rango = [10, 11, 12, 13, 14, 15, 16];
+    const lleno = rango.every(hr => o[hr] === modo);
+    rango.forEach(hr => { if(lleno) delete o[hr]; else o[hr] = modo; });
+    sucio = true; $("grid").innerHTML = tablaMia(sem); conectarGrid(sem); estado();
+  });
+}
+function estado(){
+  $("guardar").disabled = !sucio || guardando;
+  $("estado").textContent = guardando ? "Guardando…" : sucio ? "Tienes cambios sin guardar" : "Todo guardado";
+}
+const confirmarSalir = () => confirm("Tienes cambios sin guardar en esta semana. ¿Salir sin guardar?");
+async function moverSemana(d){
+  if(sucio && !confirmarSalir()) return;
+  semana = Math.max(0, Math.min(6, semana + d)); sucio = false;
+  const sem = dSemana(semana);
+  if(sem.some(x => !cargadas[dIso(x)]) || sem.some(x => !cargadas[dIso(new Date(x.getTime() - 7 * 864e5))])){ $("grid") && ($("grid").style.opacity = .4); await cargar(); }
+  mios = copiarMios(sem); pintar();
+}
+$("guardar").onclick = async () => {
+  const sem = dSemana(semana), dias = {};
+  sem.forEach(d => { const f = dIso(d); dias[f] = dTexto(mios[f] || {}); });
+  guardando = true; estado();
+  try{
+    const r = await api({ accion: "disp_guardar", persona: yo, dias: JSON.stringify(dias) });
+    if(!r.ok) throw new Error(r.error);
+    sem.forEach(d => { const f = dIso(d); disp[f] = Object.assign({}, disp[f] || {}); if(dias[f]) disp[f][yo] = dias[f]; else delete disp[f][yo]; });
+    sucio = false; toast("Listo. Romo ya ve tus horas.");
+  }catch(e){ toast("No se pudo guardar. Revisa tu internet e intenta otra vez."); }
+  guardando = false; pintar();
+};
+window.addEventListener("beforeunload", e => { if(sucio){ e.preventDefault(); e.returnValue = ""; } });
+
+/* Modo de ejemplo (?k=demo): no toca el Sheet. */
+let DEMO_DISP = null;
+function demoApi(p){
+  if(!DEMO_DISP) DEMO_DISP = dDemo();
+  if(p.accion === "disp_guardar"){ const dias = JSON.parse(p.dias); Object.keys(dias).forEach(f => { DEMO_DISP[f] = DEMO_DISP[f] || {}; if(dias[f]) DEMO_DISP[f][p.persona] = dias[f]; else delete DEMO_DISP[f][p.persona]; }); }
+  const o = {}; Object.keys(DEMO_DISP).forEach(f => { if(f >= (p.desde || "") && f <= (p.hasta || "9")) o[f] = Object.assign({}, DEMO_DISP[f]); });
+  return Promise.resolve({ ok: true, dias: o });
+}
+
+if(!K) $("app").innerHTML = `<div class="error"><b>Falta tu link</b>Abre esta página desde el link que te mandó Raúl.</div>`;
+else cargar().then(ok => { if(ok) pintar(); }).catch(() => { $("app").innerHTML = `<div class="error"><b>Sin conexión</b>Revisa tu internet y vuelve a abrir esta página.</div>`; });
+</script>
+</body>
+</html>

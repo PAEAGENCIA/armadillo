@@ -65,6 +65,57 @@ header p{color:var(--text2);font-size:14px;margin-top:2px}
 .error{text-align:center;padding:60px 20px;color:var(--text2)}
 .error b{display:block;color:var(--text);font-size:18px;margin-bottom:6px}
 @media (max-width:420px){.acc .ficha span{display:none}.acc a{padding:0 12px}}
+details.disp{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px}
+details.disp summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}
+details.disp summary::-webkit-details-marker{display:none}
+details.disp summary b{font-size:16px}
+details.disp summary span{font-size:13px;color:var(--text2);flex:1}
+details.disp summary::after{content:"›";font-size:22px;color:var(--text3);transform:rotate(90deg);transition:transform .2s}
+details.disp[open] summary::after{transform:rotate(-90deg)}
+details.disp[open] summary{margin-bottom:12px}
+/* ---------- Calendario de disponibilidad ---------- */
+.dgrid{display:grid;grid-template-columns:40px repeat(var(--dcols,6),minmax(0,1fr));gap:3px;font-size:12px;line-height:1.1}
+.dgrid .dh{text-align:center;padding:0 0 5px}
+.dgrid .dh small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;color:#8E8E93;font-weight:600;margin-bottom:2px}
+.dgrid .dh b{font-size:15px;font-weight:700;display:inline-block;min-width:24px;padding:2px 4px;border-radius:99px}
+.dgrid .dh.hoy b{color:#fff;background:#FF3B30}
+.dgrid .dl{font-size:10.5px;color:#8E8E93;text-align:right;padding-right:5px;align-self:center;white-space:nowrap}
+.dgrid .dc{height:30px;border-radius:7px;background:rgba(118,118,128,.13);display:grid;place-items:center;font-weight:700;font-size:11.5px;line-height:1;font-family:inherit;letter-spacing:.04em;color:#fff;position:relative;border:0;padding:0;min-width:0}
+.dgrid .dc.s{background:#2FB457}
+.dgrid .dc.t{background:rgba(47,180,87,.22);color:#1C7A3A}
+.dgrid .dc.dom:not(.s):not(.t){background:rgba(60,60,67,.32)}
+.dgrid .dh.dom small,.dgrid .dh.dom b{opacity:.55}
+.dgrid .dc.pas{opacity:.35;filter:grayscale(1)}
+.dgrid .dc.sel{box-shadow:0 0 0 2.5px var(--text,#1D1D1F)}
+.dgrid .dc i{position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.85)}
+.dgrid .dc.t i{background:#2FB457}
+.dgrid button.dc{cursor:pointer}
+.dgrid button.dc:hover{filter:brightness(1.07)}
+.dley{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:#8E8E93;margin-top:9px}
+.dley i{display:inline-block;width:10px;height:10px;border-radius:3px;background:rgba(118,118,128,.2);margin-right:5px;vertical-align:-1px}
+.dley i.s{background:#2FB457}.dley i.t{background:rgba(47,180,87,.3)}
+@media (prefers-color-scheme:dark){.dgrid .dc.t{color:#7EE29A}.dgrid .dc{background:rgba(118,118,128,.22)}}
+
+.dnav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dnav b{flex:1;text-align:center;font-size:15px;font-weight:600}
+.dnav button{width:34px;height:34px;border-radius:50%;background:rgba(118,118,128,.12);color:var(--accent);font-size:19px;font-weight:600;flex:none}
+.dnav button:disabled{opacity:.3;cursor:default}
+.dres{font-size:13.5px;color:var(--text2);margin-top:8px}
+
+/* ---------- Alta manual ---------- */
+.hdr-b{display:flex;gap:8px;align-items:center}
+.nuevo{height:40px;padding:0 14px;border-radius:99px;background:var(--accent);color:#fff;font-weight:600;font-size:14.5px;white-space:nowrap}
+.alta-c{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px;display:grid;gap:10px}
+.alta-c h2{font-size:18px}
+.alta-c label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:5px}
+.alta-c input,.alta-c select,.alta-c textarea{width:100%;border:0;background:var(--fill);border-radius:10px;padding:11px 12px;font:inherit;font-size:16px;color:var(--text)}
+.alta-c textarea{min-height:70px;resize:vertical}
+.alta-c .err{color:var(--red);font-size:13px;margin-top:3px}
+.alta-c .bot{display:flex;gap:8px;justify-content:flex-end}
+.alta-c .bot button{height:44px;padding:0 18px;border-radius:12px;font-weight:600;background:var(--fill);color:var(--accent)}
+.alta-c .bot button.si{background:var(--accent);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14.5px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
+.toast.si{opacity:1}
 </style>
 </head>
 <body>
@@ -73,12 +124,96 @@ header p{color:var(--text2);font-size:14px;margin-top:2px}
 /* ============ CONFIGURACIÓN ============ */
 const API = "https://script.google.com/macros/s/AKfycbxaxYx2Esw2nu3v2PPYmvPWl3ipeXG1lczlPagHxst3H0MCP9V8NTSFjdcW4AZm1ksF/exec";
 /* ======================================= */
+/* ---------- Disponibilidad del equipo en showroom y taller (mismo bloque en equipo, cola, asesor y crm) ---------- */
+const DISP_EQUIPO = [{ id: "Daniel", nombre: "Ing. Daniel García", corto: "Daniel", ini: "D" }, { id: "Omar", nombre: "Arq. Omar", corto: "Omar", ini: "O" }];
+const DISP_HORAS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];   /* cada bloque es de una hora: 9 = de 9 a 10; de 7 am a 9 pm */
+const DISP_LUGAR = { S: "Showroom", T: "Taller" };
+const dIso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function dLunes(off){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + off * 7); return d; }
+function dSemana(off){ const l = dLunes(off); return Array.from({ length: 7 }, (_, i) => { const d = new Date(l); d.setDate(l.getDate() + i); return d; }); }
+function dSemanaDe(fecha){ const [a, m, d] = fecha.split("-").map(Number), f = new Date(a, m - 1, d); f.setDate(f.getDate() - (f.getDay() + 6) % 7); return Math.round((f - dLunes(0)) / (7 * 864e5)); }
+const dHora = h => (h % 12 || 12) + (h < 12 || h === 24 ? " am" : " pm");
+function dParse(s){ const o = {}; String(s || "").split(",").forEach(x => { const m = x.match(/^(\d{1,2}):([ST])$/); if(m) o[m[1]] = m[2]; }); return o; }
+function dTexto(o){ return Object.keys(o).map(Number).sort((a, b) => a - b).map(h => h + ":" + o[h]).join(","); }
+function dQuien(disp, fecha, hora){ const dia = disp[fecha] || {}; return DISP_EQUIPO.map(p => ({ p, l: dParse(dia[p.id])[hora] })).filter(x => x.l); }
+function dRangos(o){ const r = []; Object.keys(o).map(Number).sort((a, b) => a - b).forEach(h => { const u = r[r.length - 1]; if(u && u.l === o[h] && u.fin === h) u.fin = h + 1; else r.push({ l: o[h], ini: h, fin: h + 1 }); }); return r; }
+/* "Daniel en showroom de 10 am a 1 pm · Omar en taller de 9 am a 6 pm" */
+function dResumen(disp, fecha, soloLugar){
+  const dia = disp[fecha] || {}, partes = [];
+  DISP_EQUIPO.forEach(p => dRangos(dParse(dia[p.id])).filter(r => !soloLugar || r.l === soloLugar)
+    .forEach(r => partes.push(`${p.corto} en ${DISP_LUGAR[r.l].toLowerCase()} de ${dHora(r.ini)} a ${dHora(r.fin)}`)));
+  return partes.join(" · ");
+}
+const dTitulo = sem => { const f = d => d.toLocaleDateString("es-MX", { day: "numeric", month: "short" }).replace(".", ""); return `${f(sem[0])} al ${f(sem[sem.length - 1])}`; };
+/* Calendario semanal: gris apagado = nadie; verde = alguien en showroom; verde claro = solo en taller.
+   opts.clic: las horas con showroom son botones (data-dfecha, data-dhora) para elegirlas. opts.marca: { fecha, hora } resaltada. */
+function dTabla(disp, sem, opts = {}){
+  const hoy = dIso(new Date()), hAhora = new Date().getHours();
+  let h = `<div class="dgrid" style="--dcols:${sem.length}"><span></span>` + sem.map(d =>
+    `<span class="dh${dIso(d) === hoy ? " hoy" : ""}${d.getDay() === 0 ? " dom" : ""}"><small>${d.toLocaleDateString("es-MX", { weekday: "short" }).replace(".", "")}</small><b>${d.getDate()}</b></span>`).join("");
+  DISP_HORAS.forEach(hr => {
+    h += `<span class="dl">${dHora(hr)}</span>`;
+    sem.forEach(d => {
+      const f = dIso(d), q = dQuien(disp, f, hr), s = q.filter(x => x.l === "S"), t = q.filter(x => x.l === "T");
+      const pasada = f < hoy || (f === hoy && hr < hAhora);
+      const cls = (s.length ? "s" : t.length ? "t" : "") + (d.getDay() === 0 ? " dom" : "") + (pasada ? " pas" : "") + (opts.marca && opts.marca.fecha === f && Number(opts.marca.hora) === hr ? " sel" : "");
+      const txt = (s.length ? s : t).map(x => x.p.ini).join(" ");
+      const tit = q.length ? q.map(x => `${x.p.corto} en ${DISP_LUGAR[x.l].toLowerCase()}`).join(", ") : "Nadie";
+      const boton = opts.clic && s.length && !pasada;
+      h += boton ? `<button class="dc ${cls}" data-dfecha="${f}" data-dhora="${hr}" title="${dHora(hr)}: ${tit}" aria-label="${d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric" })}, ${dHora(hr)}: ${tit}">${txt}${t.length ? "<i></i>" : ""}</button>`
+        : `<span class="dc ${cls}" title="${dHora(hr)}: ${tit}">${txt}${s.length && t.length ? "<i></i>" : ""}</span>`;
+    });
+  });
+  return h + `</div><div class="dley"><span><i class="s"></i>Showroom</span><span><i class="t"></i>Taller</span><span><i></i>Nadie</span><span>D = Daniel · O = Omar</span></div>`;
+}
+/* Datos de ejemplo para los modos demo. */
+function dDemo(){ const o = {}; dSemana(-1).concat(dSemana(0), dSemana(1), dSemana(2)).forEach(d => { const f = dIso(d), w = d.getDay();
+  if(w >= 1 && w <= 5){ o[f] = { Omar: w % 2 ? "10:S,11:S,12:S,13:S,15:T,16:T" : "9:T,10:T,11:T,12:T" }; if(w === 2 || w === 4) o[f].Daniel = "11:S,12:S,13:S,14:S"; } }); return o; }
+
 const $ = id => document.getElementById(id);
 const fmtTel = t => /^\d{10}$/.test(t) ? t.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3") : t;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const K = new URLSearchParams(location.search).get("k") || "";
 const DEMO = K === "demo", DIA = 864e5;
 let leads = [], ultima = 0, filtro = "";
+let altaAbierta = false;   /* formulario de nuevo prospecto */
+const ORIGENES = ["WhatsApp directo", "Llamada", "Recomendación", "Instagram", "Facebook", "Anuncio de Meta", "Showroom", "Otro"];
+const INTERESES = ["Cocina", "Clóset", "Centro de entretenimiento", "Recibidor", "Mueble de baño", "Otro"];
+const ZONAS = ["Angelópolis, Lomas o La Vista", "Cholula o San Andrés", "La Paz, Zavaleta o Huexotitla", "Atlixco", "Cuautlancingo o zona norte", "Tlaxcala", "Otra zona o municipio de Puebla", "Vivo fuera de Puebla y Tlaxcala"];
+function toast(t){ let el = document.getElementById("toast"); if(!el){ el = document.createElement("div"); el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+  el.textContent = t; el.classList.add("si"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("si"), 2800); }
+function formAlta(){
+  const sel = (id, op, ph) => `<select id="${id}"><option value="">${ph}</option>${op.map(x => `<option>${esc(x)}</option>`).join("")}</select>`;
+  return `<section class="alta-c" id="alta"><h2>Nuevo prospecto</h2>
+    <div><label for="a-nombre">Nombre</label><input id="a-nombre" autocomplete="off" placeholder="Nombre y apellido"><div class="err" id="ae-nombre"></div></div>
+    <div><label for="a-tel">WhatsApp</label><input id="a-tel" type="tel" inputmode="numeric" placeholder="10 dígitos, sin lada"><div class="err" id="ae-tel"></div></div>
+    <div><label for="a-origen">¿Cómo llegó?</label>${sel("a-origen", ORIGENES, "Elige una opción")}<div class="err" id="ae-origen"></div></div>
+    <div><label for="a-interes">¿Qué le interesa?</label>${sel("a-interes", INTERESES, "Cocina")}</div>
+    <div><label for="a-zona">Zona</label>${sel("a-zona", ZONAS, "Sin dato")}</div>
+    <div><label for="a-nota">Nota</label><textarea id="a-nota" placeholder="Lo que te contó: qué quiere, medidas, quién lo recomendó…"></textarea></div>
+    <div class="bot"><button id="a-cancelar">Cancelar</button><button class="si" id="a-guardar">Dar de alta</button></div></section>`;
+}
+async function guardarAlta(){
+  const v = id => document.getElementById(id).value.trim();
+  const nombre = v("a-nombre"), tel = v("a-tel").replace(/\D/g, "").replace(/^52(?=\d{10}$)/, ""), origen = v("a-origen");
+  $("ae-nombre").textContent = nombre.length < 2 ? "Escribe su nombre." : "";
+  $("ae-tel").textContent = /^\d{10}$/.test(tel) ? "" : "Escribe los 10 dígitos de su WhatsApp.";
+  $("ae-origen").textContent = origen ? "" : "Elige cómo llegó.";
+  if(nombre.length < 2 || !/^\d{10}$/.test(tel) || !origen) return;
+  const ya = leads.find(l => l.tel === tel);
+  if(ya){ toast("Ese número ya está en tu lista."); altaAbierta = false; pintar(); return; }
+  const b = $("a-guardar"); b.disabled = true; b.textContent = "Guardando…";
+  const lead = { nombre, telefono: tel, origen, interes: v("a-interes") || "Cocina", zona: v("a-zona"), nota: v("a-nota") };
+  try{
+    const r = DEMO ? { ok: true, lead: { "Folio": "AD-" + Math.floor(1000 + Math.random() * 9000), "Nombre": nombre, "WhatsApp": tel, "Zona": lead.zona, "Seguimiento": "Nuevo", "Fecha": Date.now(), "Token": "demo" } }
+      : await (await fetch(API + "?" + new URLSearchParams({ accion: "cola_crear", k: K, lead: JSON.stringify(lead) }), { cache: "no-store" })).json();
+    if(!r.ok) throw new Error(r.error);
+    altaAbierta = false;
+    if(DEMO){ leads.unshift(norm(r.lead)); pintar(); } else await cargar();
+    toast(r.duplicado ? "Ese número ya estaba en el CRM." : "Listo, ya está en tu lista.");
+  }catch(e){ b.disabled = false; b.textContent = "Dar de alta"; toast(String(e.message) === "link" ? "Falta actualizar el Apps Script para dar de alta prospectos." : "No se pudo guardar. Revisa tu internet."); }
+}
+let dispC = {}, dispSem = 0, dispCargadas = {};   /* horas del equipo en showroom y taller */
 
 const aMs = v => { if(v === "" || v == null) return 0; if(typeof v === "number") return v; const s = String(v);
   if(/^\d{4}-\d{2}-\d{2}$/.test(s)){ const [a,m,d] = s.split("-").map(Number); return new Date(a, m-1, d).getTime(); } const d = new Date(s); return isNaN(d) ? 0 : d.getTime(); };
@@ -99,8 +234,23 @@ async function cargar(){
   try{
     const r = DEMO ? demo() : await (await fetch(API + "?" + new URLSearchParams({ accion: "cola", k: K }), { cache: "no-store" })).json();
     if(!r.ok){ $("app").innerHTML = `<div class="error"><b>Este link no funciona</b>Pídele a Raúl tu link de llamadas otra vez.</div>`; return; }
-    leads = r.leads.map(norm); ultima = Date.now(); pintar();
+    leads = r.leads.map(norm); ultima = Date.now(); dispCargadas = {}; await cargarDisp(dispSem); pintar();
   }catch(e){ if(!ultima) $("app").innerHTML = `<div class="error"><b>Sin conexión</b>Revisa tu internet y vuelve a abrir esta página.</div>`; }
+}
+/* Horas del equipo: se cargan por semana. Si falla, la lista de llamadas sigue funcionando. */
+async function cargarDisp(off){
+  if(dispCargadas[off]) return; const sem = dSemana(off);
+  try{
+    const r = DEMO ? { ok: true, dias: dDemo() } : await (await fetch(API + "?" + new URLSearchParams({ accion: "disp", k: K, desde: dIso(sem[0]), hasta: dIso(sem[5]) }), { cache: "no-store" })).json();
+    if(r.ok){ sem.forEach(d => delete dispC[dIso(d)]); Object.assign(dispC, r.dias); dispCargadas[off] = true; }
+  }catch(e){}
+}
+function seccionDisp(){
+  const sem = dSemana(dispSem), abierto = (() => { try{ return localStorage.getItem("ad_cola_disp") === "1"; }catch(e){ return false; } })();
+  const hoyTxt = dResumen(dispC, dIso(new Date()), "S");
+  return `<details class="disp" id="disp" ${abierto ? "open" : ""}><summary><b>Showroom y taller</b><span>${hoyTxt ? "Hoy: " + esc(hoyTxt) : "Quién está cada hora para agendar recorridos"}</span></summary>
+    <div class="dnav"><button id="d-ant" aria-label="Semana anterior" ${dispSem <= 0 ? "disabled" : ""}>‹</button><b>${dispSem === 0 ? "Esta semana" : dispSem === 1 ? "La próxima" : "Semana"} · ${dTitulo(sem)}</b><button id="d-sig" aria-label="Semana siguiente" ${dispSem >= 4 ? "disabled" : ""}>›</button></div>
+    ${dTabla(dispC, sem)}<p class="dres">Agenda el showroom solo en horas verdes. Para elegir la hora, abre la ficha del prospecto → Visita al showroom.</p></details>`;
 }
 const linkFicha = l => new URL("asesor.html", location.href).href.split("?")[0] + "?f=" + encodeURIComponent(l.folio) + "&k=" + (DEMO ? "demo" : l.token);
 
@@ -128,9 +278,11 @@ function pintar(){
   const vencidos = nuevos.filter(l => ahora > limite(l.fecha)).length;
   const fecha = new Date().toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"long" });
   let h = DEMO ? `<div class="aviso"><b>Ejemplo.</b> Así se ve la lista con prospectos reales.</div>` : "";
-  h += `<header><div><small>Armadillo Diseño · Daniel Romo</small><h1>Llamadas de hoy</h1><p>${fecha.charAt(0).toUpperCase() + fecha.slice(1)} · actualizado ${hace(ultima)}</p></div><button class="ref" id="ref" aria-label="Actualizar">↻</button></header>`;
+  h += `<header><div><small>Armadillo Diseño · Daniel Romo</small><h1>Llamadas de hoy</h1><p>${fecha.charAt(0).toUpperCase() + fecha.slice(1)} · actualizado ${hace(ultima)}</p></div><div class="hdr-b"><button class="nuevo" id="nuevo">+ Nuevo</button><button class="ref" id="ref" aria-label="Actualizar">↻</button></div></header>`;
+  if(altaAbierta) h += formAlta();
   h += `<div class="tiles"><div class="tile ${vencidos ? "rojo" : ""}"><b>${nuevos.length}</b><span>Llamar ya${vencidos ? ` · ${vencidos} tarde` : ""}</span></div>
     <div class="tile"><b>${volver.length}</b><span>Volver a llamar</span></div><div class="tile"><b>${sinPago.length}</b><span>Agendadas sin pago</span></div></div>
+    ${seccionDisp()}
     <input class="buscar" id="buscar" type="search" placeholder="Buscar por nombre, teléfono o folio" aria-label="Buscar prospecto">`;
   const corte = h.length;
   h += `<section class="seccion"><h2>1. Llamar ya</h2><p>Prospectos nuevos, el más antiguo primero. La meta es llamar en menos de 5 minutos.</p>${nuevos.length ? nuevos.map(l => {
@@ -156,6 +308,11 @@ function pintar(){
   $("app").innerHTML = h;
   const b = $("buscar"); if(b){ b.value = filtro; b.oninput = () => { filtro = b.value.trim(); clearTimeout(pintar.t); pintar.t = setTimeout(() => { pintar(); const n = $("buscar"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 350); }; }
   $("ref").onclick = () => { $("ref").textContent = "…"; cargar(); };
+  $("nuevo").onclick = () => { altaAbierta = !altaAbierta; pintar(); if(altaAbierta){ $("a-nombre").focus(); $("alta").scrollIntoView({ behavior: "smooth", block: "start" }); } };
+  if(altaAbierta){ $("a-cancelar").onclick = () => { altaAbierta = false; pintar(); }; $("a-guardar").onclick = guardarAlta; }
+  const dd = $("disp"); if(dd) dd.ontoggle = () => { try{ localStorage.setItem("ad_cola_disp", dd.open ? "1" : "0"); }catch(e){} };
+  const mover = async n => { dispSem = Math.max(0, Math.min(4, dispSem + n)); await cargarDisp(dispSem); pintar(); };
+  if($("d-ant")) $("d-ant").onclick = () => mover(-1); if($("d-sig")) $("d-sig").onclick = () => mover(1);
 }
 function demo(){
   const n = Date.now();
@@ -173,7 +330,7 @@ function demo(){
 /* Guarda el link de la lista para que la ficha muestre "‹ Lista de llamadas". */
 if(K && !DEMO){ try{ localStorage.setItem("ad_cola", location.href); }catch(e){} }
 if(!K) $("app").innerHTML = `<div class="error"><b>Falta tu link</b>Abre esta página desde el link privado que te mandó Raúl.</div>`;
-else { cargar(); window.addEventListener("pageshow", e => { if(e.persisted) cargar(); }); setInterval(() => { if(document.visibilityState === "visible") cargar(); }, 60000); }
+else { cargar(); window.addEventListener("pageshow", e => { if(e.persisted) cargar(); }); setInterval(() => { if(document.visibilityState === "visible" && !altaAbierta) cargar(); }, 60000); }
 </script>
 </body>
 </html>

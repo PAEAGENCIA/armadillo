@@ -332,7 +332,8 @@ details.hist .notas p{font-size:13px;color:var(--text2)}
 .carga .barra{height:8px}
 .pie-t{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-top:1px solid var(--sep);padding-top:10px}
 .pie-t b{font-weight:600}
-.barra-acciones{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+.barra-acciones{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 4px}
+.ayuda-btn{font-size:13px;color:var(--text2)}
 .tile.rojo .num{color:var(--red)}
 @media (max-width:900px){.fila .der.urg .pill{display:none}.tabbar{grid-template-columns:repeat(5,1fr)}.equipo{grid-template-columns:1fr}}
 .rejilla>*{min-width:0}.tabla-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}.tabla-scroll .tabla{min-width:640px}.tabla td small{color:var(--text3);font-size:11px;margin-left:2px}
@@ -352,6 +353,8 @@ details.hist .notas p{font-size:13px;color:var(--text2)}
 .dia-cab b{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .dia.hoy .dia-cab b{background:var(--red);color:#fff;border-radius:99px;min-width:30px;height:30px;display:inline-grid;place-items:center;font-size:16px;padding:0 6px}
 .dia.pasado{opacity:.62}
+.dia.domingo{background:color-mix(in srgb,var(--text) 9%,var(--card));box-shadow:none}
+.dia.domingo .dia-cab small,.dia.domingo .dia-cab b{color:var(--text3)}
 .dia .libre{font-size:12.5px;color:var(--text3);padding:2px 4px}
 .evt{display:block;width:100%;text-align:left;border-radius:10px;padding:7px 9px 7px 10px;border-left:3px solid var(--tec);background:var(--tec-tint);font-size:13px;line-height:1.3}
 .evt.showroom{border-left-color:var(--sh);background:var(--sh-tint)}
@@ -384,6 +387,8 @@ details.hist .notas p{font-size:13px;color:var(--text2)}
 .horas.sh button[aria-pressed="true"]{background:var(--madera)}
 .rapidos .btn{background:var(--accent);color:#fff}
 .form-t{font-size:13.5px;font-weight:600;padding:12px 14px 0}
+.horas .mas-horas{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
+.linea-form.costo{padding-top:0}.linea-form.costo label{font-size:13.5px;font-weight:600;white-space:nowrap}.linea-form.costo .pre{color:var(--text2);margin-right:-4px}.linea-form.costo input{max-width:130px;flex:0 1 130px}
 .ver-todo{display:block;width:100%;color:var(--accent);font-size:14px;padding:10px 14px 12px;text-align:left;border-top:1px solid var(--sep)}
 @media (max-width:900px){
   .semana{grid-template-columns:1fr;gap:6px}
@@ -404,6 +409,8 @@ details.hist .notas p{font-size:13px;color:var(--text2)}
 .dgrid .dc{height:30px;border-radius:7px;background:rgba(118,118,128,.13);display:grid;place-items:center;font-weight:700;font-size:11.5px;line-height:1;font-family:inherit;letter-spacing:.04em;color:#fff;position:relative;border:0;padding:0;min-width:0}
 .dgrid .dc.s{background:#2FB457}
 .dgrid .dc.t{background:rgba(47,180,87,.22);color:#1C7A3A}
+.dgrid .dc.dom:not(.s):not(.t){background:rgba(60,60,67,.32)}
+.dgrid .dh.dom small,.dgrid .dh.dom b{opacity:.55}
 .dgrid .dc.pas{opacity:.35;filter:grayscale(1)}
 .dgrid .dc.sel{box-shadow:0 0 0 2.5px var(--text,#1D1D1F)}
 .dgrid .dc i{position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.85)}
@@ -424,8 +431,6 @@ details.hist .notas p{font-size:13px;color:var(--text2)}
 .alta .af .err{color:var(--red);font-size:13px;margin-top:4px;min-height:0}
 .alta .horas{padding:0}
 .alta .opc{font-weight:400;color:var(--text3)}
-.msj-auto{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-.msj-texto{white-space:pre-line;font-size:15px;line-height:1.45;margin-top:10px;padding:12px 14px;border-radius:12px;background:rgba(47,180,87,.10)}
 </style>
 </head>
 <body>
@@ -500,9 +505,17 @@ const CADENCIA = [0, 1, 3, 7, 14];   /* días de cada intento de seguimiento, co
 const MOTIVOS_PERDIDO = ["No contestó", "Presupuesto", "Eligió a otro", "Ya no lo hará", "Fuera de zona", "Solo veía ideas", "Otro"];
 const MOTIVOS_REASIGNAR = ["No contestó a tiempo", "Carga de trabajo", "Zona", "Otro"];
 const PREGUNTAS = ["Etapa", "Uso", "Distribución", "Muro", "Acabados", "Inversión", "Tiempo", "Zona"];
-const HORARIOS_VISITA = ["a las 12:00", "a la 1:00 pm", "a las 2:00 pm", "a las 3:00 pm", "a las 4:00 pm"];   /* visitas técnicas: lunes a viernes de 12 a 5, duran 1 hora */
-const HORAS_SHOWROOM = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"];                    /* recorridos sin costo: lunes a viernes de 10 a 5 */
-const MOTIVOS_SHOWROOM = ["Recorrido por showroom y planta", "Presentar render y propuesta", "Otro"];
+/* Citas de lunes a sábado de 7 am a 9 pm (la última empieza a las 8 pm). Lo normal es de 10 am a 5 pm; el resto queda detrás de "Más horarios".
+   El domingo no se agenda salvo un caso especial: el formulario lo permite con aviso. */
+const HORAS_CITA = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], HORAS_USUALES = [10, 11, 12, 13, 14, 15, 16];
+const txtVisita = h => h === 12 ? "a las 12:00" : h === 13 ? "a la 1:00 pm" : h < 12 ? `a las ${h}:00 am` : `a las ${h - 12}:00 pm`;
+const HORARIOS_VISITA = HORAS_CITA.map(txtVisita);                                          /* visitas técnicas, duran 1 hora */
+const HORAS_SHOWROOM = HORAS_CITA.map(h => String(h).padStart(2, "0") + ":00");             /* showroom y planta */
+const MOTIVOS_SHOWROOM = ["Recorrido por showroom y planta", "Presentar render y propuesta", "Entrega de proyecto", "Otro"];
+const COSTO_VISITA = 1500;                                                                  /* costo normal de la visita técnica; se puede cambiar en cada prospecto */
+const costoDe = l => l.costo || COSTO_VISITA;
+const pesos = n => "$" + Number(n || 0).toLocaleString("es-MX");
+const ET_TXT = e => e === "Perdido" ? "Lead no calificado" : e;                             /* "Perdido" se guarda igual en la hoja; solo cambia cómo se ve */
 const PERSONAS_HIST = ["Daniel Romo", "Daniel", "Arq. Eric", "Arq. Omar", "Equipo", "Asistente"];      /* quienes pueden aparecer como autor en el historial */
 /* ======================================= */
 
@@ -539,7 +552,7 @@ let filtro = "todos", busqueda = "", etapaFiltro = "";
 let fichaFolio = null, ultimaSync = 0, cargando = false;
 let pidiendo = null;   /* "perdido" o { resp } mientras se elige un motivo en la ficha */
 let semana = 0, actFiltro = "todo", actMas = false;                               /* Agenda: semana visible (0 = esta) y filtro de actividad */
-let editVisita = false, editShow = false, horaSel = "", motivoSel = "", verTodaAct = false;   /* formularios de la ficha */
+let editVisita = false, editShow = false, horaSel = "", motivoSel = "", verTodaAct = false, masHoras = false, okDomingo = "";   /* formularios de la ficha */
 
 /* ---------- Utilidades de fecha y formato ---------- */
 const DIA = 864e5;
@@ -581,7 +594,7 @@ function normLead(l){
     acabado: l["Acabados"] || "", inversion: l["Inversión"] || "", tiempo: l["Tiempo"] || "", zona: l["Zona"] || "",
     visitaDia: l["Visita día"] || "", visitaHora: l["Visita horario"] || "", visitaFecha: aFecha(l["Visita fecha"]),
     escribio: l["Escribió por WhatsApp"] === "Sí", pago: l["Abrió pago"] === "Sí", rango, rangoMedio: rango.length === 2 ? (rango[0] + rango[1]) / 2 : 0,
-    campana: l["Campaña"] || "", anuncio: l["Anuncio"] || "", monto: Number(l["Monto cerrado"]) || 0,
+    campana: l["Campaña"] || "", anuncio: l["Anuncio"] || "", monto: Number(l["Monto cerrado"]) || 0, costo: Number(l["Costo visita"]) || 0,
     notas: String(l["Notas"] || ""), historial: String(l["Historial"] || ""),
     seguimiento: ETAPAS.includes(l["Seguimiento"]) ? l["Seguimiento"] : "Nuevo",
     ultimoContacto: aFecha(l["Último contacto"])?.getTime() || 0, proximo: aFecha(l["Próximo contacto"]),
@@ -676,6 +689,7 @@ async function guardar(folio, cambios, exito){
     if(!r.ok) throw new Error(r.error);
     Object.assign(l, normLead(r.lead)); render(); pintarFicha();
     if(cambios.showroom_fecha !== undefined && !("Showroom fecha" in r.lead)) toast("Falta actualizar el Apps Script: la visita al showroom no se guardó.");
+    else if(cambios.costo_visita !== undefined && !("Costo visita" in r.lead)) toast("Falta actualizar el Apps Script: el costo de la visita no se guardó.");
     else if(exito) toast(exito);
   }catch(e){
     Object.assign(l, antes); render(); pintarFicha();
@@ -688,6 +702,7 @@ function aplicarLocal(l, c){
   if(c.contacto) l.ultimoContacto = Date.now();
   if(c.proximo !== undefined) l.proximo = aFecha(c.proximo);
   if(c.monto !== undefined) l.monto = Number(c.monto) || 0;
+  if(c.costo_visita !== undefined) l.costo = Number(c.costo_visita) || 0;
   if(c.responsable !== undefined){ l.responsable = c.responsable; l.asignado = c.responsable ? Date.now() : 0; }
   if(c.contacto && !l.primerContacto) l.primerContacto = Date.now();
   if(c.intento) l.intentos = (l.intentos || 0) + 1;
@@ -706,7 +721,6 @@ document.addEventListener("click", e => {
   if(b.dataset.semana !== undefined){ semana = b.dataset.semana === "0" ? 0 : semana + Number(b.dataset.semana); render(); return; }
   if(b.dataset.actFiltro){ actFiltro = b.dataset.actFiltro; actMas = false; render(); return; }
   if(b.dataset.accion === "act-mas"){ actMas = !actMas; render(); return; }
-  if(b.dataset.accion === "copiar-msj"){ const t = MSJ_AUTO[b.dataset.i].texto; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("Mensaje copiado. Pégalo en WhatsApp Business."), () => prompt("Copia el mensaje:", t)); return; }
   if(b.dataset.accion === "link-equipo"){ const u = datos.equipoUrl; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Link copiado. Mándaselo a Daniel y a Omar."), () => prompt("Copia el link del equipo:", u)); return; }
   if(b.dataset.ir) ir(b.dataset.ir);
   else if(b.dataset.lead) abrirFicha(b.dataset.lead);
@@ -750,7 +764,7 @@ function filaLead(l, extra){
   return `<button class="fila" data-lead="${esc(l.folio)}">
     <span class="avatar ${esc(l.prioridad)}">${esc(iniciales(l.nombre))}</span>
     <span class="txt"><span class="t1">${esc(l.nombre)}${l.escribio ? ` <span class="wa-ok" title="Ya le escribió a Daniel por WhatsApp" aria-label="Ya le escribió a Daniel por WhatsApp">${I.wa}</span>` : ""}${apartoVisita(l) ? ` <span class="pill visita">Apartó visita</span>` : ""}</span><span class="t2">${esc(sub)}</span></span>
-    <span class="der${urgente ? " urg" : ""}"><span class="pill ${claseEtapa(l.seguimiento)}">${esc(l.seguimiento)}</span>${urgente ? `<span class="sla ${s.clase}">${s.txt}</span>` : `<span class="tiempo">${hace(l.fecha)}</span>`}</span>
+    <span class="der${urgente ? " urg" : ""}"><span class="pill ${claseEtapa(l.seguimiento)}">${esc(ET_TXT(l.seguimiento))}</span>${urgente ? `<span class="sla ${s.clase}">${s.txt}</span>` : `<span class="tiempo">${hace(l.fecha)}</span>`}</span>
     ${I.chev}</button>`;
 }
 function rangoTxt(inv){
@@ -797,11 +811,11 @@ function vistaHoy(){
 
 /* ---------- Disponibilidad del equipo en showroom y taller (mismo bloque en equipo, cola, asesor y crm) ---------- */
 const DISP_EQUIPO = [{ id: "Daniel", nombre: "Ing. Daniel García", corto: "Daniel", ini: "D" }, { id: "Omar", nombre: "Arq. Omar", corto: "Omar", ini: "O" }];
-const DISP_HORAS = [9, 10, 11, 12, 13, 14, 15, 16, 17];       /* cada bloque es de una hora: 9 = de 9 a 10 */
+const DISP_HORAS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];   /* cada bloque es de una hora: 9 = de 9 a 10; de 7 am a 9 pm */
 const DISP_LUGAR = { S: "Showroom", T: "Taller" };
 const dIso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 function dLunes(off){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + off * 7); return d; }
-function dSemana(off){ const l = dLunes(off); return Array.from({ length: 6 }, (_, i) => { const d = new Date(l); d.setDate(l.getDate() + i); return d; }); }
+function dSemana(off){ const l = dLunes(off); return Array.from({ length: 7 }, (_, i) => { const d = new Date(l); d.setDate(l.getDate() + i); return d; }); }
 function dSemanaDe(fecha){ const [a, m, d] = fecha.split("-").map(Number), f = new Date(a, m - 1, d); f.setDate(f.getDate() - (f.getDay() + 6) % 7); return Math.round((f - dLunes(0)) / (7 * 864e5)); }
 const dHora = h => (h % 12 || 12) + (h < 12 || h === 24 ? " am" : " pm");
 function dParse(s){ const o = {}; String(s || "").split(",").forEach(x => { const m = x.match(/^(\d{1,2}):([ST])$/); if(m) o[m[1]] = m[2]; }); return o; }
@@ -821,13 +835,13 @@ const dTitulo = sem => { const f = d => d.toLocaleDateString("es-MX", { day: "nu
 function dTabla(disp, sem, opts = {}){
   const hoy = dIso(new Date()), hAhora = new Date().getHours();
   let h = `<div class="dgrid" style="--dcols:${sem.length}"><span></span>` + sem.map(d =>
-    `<span class="dh${dIso(d) === hoy ? " hoy" : ""}"><small>${d.toLocaleDateString("es-MX", { weekday: "short" }).replace(".", "")}</small><b>${d.getDate()}</b></span>`).join("");
+    `<span class="dh${dIso(d) === hoy ? " hoy" : ""}${d.getDay() === 0 ? " dom" : ""}"><small>${d.toLocaleDateString("es-MX", { weekday: "short" }).replace(".", "")}</small><b>${d.getDate()}</b></span>`).join("");
   DISP_HORAS.forEach(hr => {
     h += `<span class="dl">${dHora(hr)}</span>`;
     sem.forEach(d => {
       const f = dIso(d), q = dQuien(disp, f, hr), s = q.filter(x => x.l === "S"), t = q.filter(x => x.l === "T");
       const pasada = f < hoy || (f === hoy && hr < hAhora);
-      const cls = (s.length ? "s" : t.length ? "t" : "") + (pasada ? " pas" : "") + (opts.marca && opts.marca.fecha === f && Number(opts.marca.hora) === hr ? " sel" : "");
+      const cls = (s.length ? "s" : t.length ? "t" : "") + (d.getDay() === 0 ? " dom" : "") + (pasada ? " pas" : "") + (opts.marca && opts.marca.fecha === f && Number(opts.marca.hora) === hr ? " sel" : "");
       const txt = (s.length ? s : t).map(x => x.p.ini).join(" ");
       const tit = q.length ? q.map(x => `${x.p.corto} en ${DISP_LUGAR[x.l].toLowerCase()}`).join(", ") : "Nadie";
       const boton = opts.clic && s.length && !pasada;
@@ -861,9 +875,16 @@ function selloMs(s){
   if(!m[3] && d.getTime() > Date.now() + 2 * DIA) d.setFullYear(y - 1);
   return d.getTime();
 }
+/* Botones de hora: de 10 a 5 a la vista; de 7 a 9 am y de 5 a 9 pm detrás de "Más horarios". */
+function botonesHora(lista, attr, sel){
+  const ver = masHoras || (sel && !HORAS_USUALES.includes(Math.floor(minutos(sel) / 60)));
+  return lista.map((x, i) => HORAS_USUALES.includes(HORAS_CITA[i]) || ver ? `<button data-${attr}="${x}" aria-pressed="${sel === x}">${horaCorta(x)}</button>` : "").join("")
+    + (ver ? "" : `<button class="mas-horas" data-mas-horas>Más horarios</button>`);
+}
 /* Minutos desde medianoche a partir del texto del horario ("a la 1:00 pm", "a mediodía (12 a 2)", "15:00"). Sin hora = al final del día. */
 function minutos(t){
   const s = String(t || "").toLowerCase(); if(!s) return 9999;
+  if(/^\d{2}:\d{2}$/.test(s)) return Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
   const m = s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.\s?m\.|p\.\s?m\.)?/); if(!m) return /mañana/.test(s) ? 540 : /tarde/.test(s) ? 900 : 9999;
   let h = Number(m[1]); const pm = m[3] && m[3].startsWith("p");
   if(pm && h < 12) h += 12; else if(!m[3] && !m[2] && h < 8) h += 12; else if(!m[3] && m[2] && h < 8) h += 12;
@@ -905,9 +926,9 @@ function clasificar(partes, todo){
   if(sh) return { tipo: "showroom", txt: sh.replace(/^Showroom agendado: /, "Agendó visita al showroom · ").replace(/^Showroom cancelado$/, "Canceló la visita al showroom") };
   if(vino) return { tipo: "showroom", txt: "Vino al showroom" };
   if(seg === "Ganado") return { tipo: "cierre", txt: "Cerró su cocina" + (monto ? " · " + monto.replace("Monto cerrado: ", "") : "") };
-  if(seg === "Perdido") return { tipo: "perdido", txt: "Se perdió" + (motivo ? " · " + motivo.replace("Motivo: ", "") : "") };
+  if(seg === "Perdido") return { tipo: "perdido", txt: "Lead no calificado" + (motivo ? " · " + motivo.replace("Motivo: ", "") : "") };
   if(monto) return { tipo: "cierre", txt: monto };
-  if(seg === "Visita pagada" || has(/^Pagó la visita/)) return { tipo: "visita", txt: "Pagó la visita técnica ($1,000)" };
+  if(seg === "Visita pagada" || has(/^Pagó la visita/)) return { tipo: "visita", txt: "Pagó la visita técnica" };
   if(seg === "Visita realizada") return { tipo: "visita", txt: "Visita técnica realizada" };
   if(seg === "Propuesta enviada") return { tipo: "etapa", txt: "Se le envió render y propuesta" };
   if(seg === "Visita agendada" || has(/^Visita confirmada/)) return { tipo: "visita", txt: "Visita técnica confirmada" };
@@ -956,24 +977,24 @@ function vistaAgenda(){
   const ev = eventosAgenda(), enSemana = ev.filter(x => x.dia >= ini && x.dia < fin);
   const tec = enSemana.filter(x => x.tipo === "tecnica"), sh = enSemana.filter(x => x.tipo === "showroom");
   const fmtD = d => d.toLocaleDateString("es-MX", { day:"numeric", month:"short" }).replace(".", "");
-  const viernes = new Date(ini.getTime() + 4 * DIA);
+  const domingo = new Date(ini.getTime() + 6 * DIA);
   let h = encabezado("Agenda", "Visitas técnicas, visitas al showroom y lo importante de cada prospecto");
   h += `<div class="tiles">
     <div class="tile"><div class="et">${I.cal}Visitas técnicas</div><div class="num">${tec.length}</div><div class="sub">${tec.filter(x => x.est[1] === "ok").length} pagadas · ${tec.filter(x => x.est[1] === "pend" || x.est[1] === "conf").length} por cobrar o confirmar</div></div>
     <div class="tile"><div class="et">${IC_ACT.showroom}Showroom</div><div class="num">${sh.length}</div><div class="sub">${sh.filter(x => x.est[1] === "hecha").length} ya vinieron</div></div>
     <div class="tile ocultable"><div class="et">${I.ok}Hoy</div><div class="num">${ev.filter(x => x.dia.getTime() === hoy).length}</div><div class="sub">citas en la agenda</div></div>
   </div>`;
-  h += `<div class="semana-nav"><span class="rango">${semana === 0 ? "Esta semana" : semana === 1 ? "La próxima semana" : semana === -1 ? "La semana pasada" : "Semana"} · ${fmtD(ini)} al ${fmtD(viernes)}</span>
+  h += `<div class="semana-nav"><span class="rango">${semana === 0 ? "Esta semana" : semana === 1 ? "La próxima semana" : semana === -1 ? "La semana pasada" : "Semana"} · ${fmtD(ini)} al ${fmtD(domingo)}</span>
     <button class="flecha" data-semana="-1" aria-label="Semana anterior">‹</button>${semana ? `<button class="btn chico sec" data-semana="0">Hoy</button>` : ""}<button class="flecha" data-semana="1" aria-label="Semana siguiente">›</button></div>
     <div class="leyenda"><span><i style="background:var(--tec)"></i>Visita técnica</span><span><i style="background:var(--sh)"></i>Showroom</span></div>`;
   const dias = [];
   for(let i = 0; i < 7; i++){
     const d = new Date(ini.getTime() + i * DIA), lista = enSemana.filter(x => x.dia.getTime() === d.getTime());
-    if(i >= 5 && !lista.length) continue;
-    dias.push(`<div class="dia${d.getTime() === hoy ? " hoy" : d.getTime() < hoy ? " pasado" : ""}"><div class="dia-cab"><small>${d.toLocaleDateString("es-MX", { weekday:"short" }).replace(".", "")}</small><b>${d.getDate()}</b></div>
-      <div class="evts">${lista.length ? lista.map(x => `<button class="evt ${x.tipo}" data-lead="${esc(x.l.folio)}"><span class="h">${esc(x.hora)} · ${x.tipo === "tecnica" ? "Visita técnica" : "Showroom"}</span>
+    /* Lunes a sábado siempre; el domingo aparece más oscuro y solo muestra citas si hubo un caso especial. */
+    dias.push(`<div class="dia${i === 6 ? " domingo" : ""}${d.getTime() === hoy ? " hoy" : d.getTime() < hoy ? " pasado" : ""}"><div class="dia-cab"><small>${d.toLocaleDateString("es-MX", { weekday:"short" }).replace(".", "")}</small><b>${d.getDate()}</b></div>
+      <div class="evts">${lista.length ? lista.map(x => `<button class="evt ${x.tipo}" data-lead="${esc(x.l.folio)}"><span class="h">${esc(x.hora)} · ${x.tipo === "tecnica" ? "Visita técnica" : x.motivo === "Entrega de proyecto" ? "Entrega" : "Showroom"}</span>
         <span class="n">${esc(x.l.nombre)}</span>${x.tipo === "tecnica" ? `<span class="t2" style="display:block;font-size:12px;color:var(--text2)">${esc(x.l.ubic || x.l.zona || "")}</span>` : x.motivo ? `<span style="display:block;font-size:12px;color:var(--text2)">${esc(x.motivo)}</span>` : ""}
-        <span class="e ${x.est[1]}">${x.est[0]}</span></button>`).join("") : `<span class="libre">Sin citas</span>`}</div></div>`);
+        <span class="e ${x.est[1]}">${x.est[0]}</span></button>`).join("") : `<span class="libre">${i === 6 ? "Descanso" : "Sin citas"}</span>`}</div></div>`);
   }
   h += `<div class="semana" style="--dias:${dias.length}">${dias.join("")}</div>`;
   const de = dispEstado[semana];
@@ -1012,7 +1033,7 @@ const FILTROS = [
   ["alta", "Prioridad alta", l => l.prioridad === "Alta"],
   ["proceso", "En proceso", l => ["Contactado","Visita agendada","Visita pagada","Visita realizada","Propuesta enviada"].includes(l.seguimiento)],
   ["ganados", "Ganados", l => l.seguimiento === "Ganado"],
-  ["perdidos", "Perdidos", l => l.seguimiento === "Perdido"]
+  ["perdidos", "No calificados", l => l.seguimiento === "Perdido"]
 ];
 function vistaLeads(){
   const q = busqueda.trim().toLowerCase();
@@ -1022,12 +1043,12 @@ function vistaLeads(){
   let h = encabezado("Leads", `${fmtNum(datos.leads.length)} en total`, true);
   h += `<div class="pipe" aria-label="Embudo de seguimiento">${ETAPAS.map(e => {
     const n = datos.leads.filter(l => l.seguimiento === e).length;
-    return `<button data-etapa-filtro="${e}" aria-pressed="${etapaFiltro === e}"><b>${n}</b><span>${e}</span></button>`;
+    return `<button data-etapa-filtro="${e}" aria-pressed="${etapaFiltro === e}"><b>${n}</b><span>${ET_TXT(e)}</span></button>`;
   }).join("")}</div>`;
   h += `<div class="buscador">${I.lupa}<input id="buscar" type="search" placeholder="Buscar por nombre, teléfono, zona o folio" value="${esc(busqueda)}" aria-label="Buscar leads"></div>`;
   h += `<div class="chips" role="group" aria-label="Filtros">${FILTROS.map(([k, t, fn]) =>
     `<button class="chip" data-filtro="${k}" aria-pressed="${filtro === k && !etapaFiltro}">${t}<span class="n">${datos.leads.filter(fn).length}</span></button>`).join("")}</div>`;
-  h += `<p class="conteo">${lista.length === 1 ? "1 lead" : fmtNum(lista.length) + " leads"}${etapaFiltro ? " en " + etapaFiltro : ""}</p>`;
+  h += `<p class="conteo">${lista.length === 1 ? "1 lead" : fmtNum(lista.length) + " leads"}${etapaFiltro ? " en " + ET_TXT(etapaFiltro) : ""}</p>`;
   h += lista.length ? `<div class="lista">${lista.map(l => filaLead(l)).join("")}</div>`
     : `<div class="lista">${datos.leads.length ? vacio("Sin resultados", "Prueba con otro filtro o búsqueda.") : vacio("Aún no hay leads", "Cuando alguien termine el diagnóstico, aparece aquí.")}</div>`;
   return h;
@@ -1039,6 +1060,12 @@ function enPeriodo(ms){
   const desde = periodo === "hoy" ? hoyInicio().getTime() : hoyInicio().getTime() - (Number(periodo) - 1) * DIA;
   return ms >= desde;
 }
+/* Fecha del cierre: el último movimiento del historial con el monto o el paso a Ganado; si no hay, la fecha en que llegó. */
+function cierreMs(l){
+  let t = 0;
+  String(l.historial || "").split("\n").forEach(line => { const m = line.match(/^(.+?) · (.*)$/); if(m && /Monto cerrado|Seguimiento: Ganado/.test(m[2])) t = Math.max(t, selloMs(m[1]) || 0); });
+  return t || l.fecha;
+}
 function vistaMetricas(){
   const ses = datos.sesiones.filter(s => enPeriodo(s.inicio));
   const leads = datos.leads.filter(l => enPeriodo(l.fecha));
@@ -1046,7 +1073,8 @@ function vistaMetricas(){
   const iniciaron = ses.filter(s => s.paso >= 2).length;
   const nLeads = leads.length;
   const apartadas = leads.filter(apartoVisita).length;
-  const ganados = leads.filter(l => l.seguimiento === "Ganado");
+  /* Ventas del periodo: leads en Ganado o con monto depositado, contados por la fecha en que se registró el cierre (no por la fecha en que llegaron). */
+  const ganados = datos.leads.filter(l => (l.seguimiento === "Ganado" || l.monto > 0) && enPeriodo(cierreMs(l)));
   const vendido = ganados.reduce((a, l) => a + l.monto, 0);
 
   let h = encabezado("Métricas", "Landing de cocinas integrales");
@@ -1058,7 +1086,7 @@ function vistaMetricas(){
     <div class="tile"><div class="et">${I.persona}Leads</div><div class="num">${fmtNum(nLeads)}</div><div class="sub">${pct(nLeads, visitas)}% de las visitas</div></div>
     <div class="tile"><div class="et">${I.cal}Visitas apartadas</div><div class="num">${fmtNum(apartadas)}</div><div class="sub">${pct(apartadas, nLeads)}% de los leads</div></div>
     <div class="tile"><div class="et">${I.pct}Cierre</div><div class="num">${pct(ganados.length, nLeads)}%</div><div class="sub">${ganados.length} ${ganados.length === 1 ? "venta" : "ventas"} de ${nLeads} leads</div></div>
-    <div class="tile"><div class="et">${I.pesos}Vendido</div><div class="num">${fmtCorto(vendido)}</div><div class="sub">monto cerrado registrado</div></div>
+    <div class="tile"><div class="et">${I.pesos}Vendido</div><div class="num">${fmtCorto(vendido)}</div><div class="sub">monto depositado registrado</div></div>
   </div>`;
 
   // Embudo del diagnóstico, con filtro por anuncio
@@ -1143,7 +1171,7 @@ function vistaMetricas(){
   const maxE = Math.max(1, ...ETAPAS.map(e => datos.leads.filter(l => l.seguimiento === e).length));
   h += `<div class="tarjeta ancho"><h2>Seguimiento de ventas</h2><p class="ayuda">Todos los leads según su etapa. Valor estimado en proceso: <b>${fmtCorto(valor)}</b> (punto medio del rango interno de ${act.length} leads activos).</p>
     <div class="desglose">${ETAPAS.map(e => { const n = datos.leads.filter(l => l.seguimiento === e).length;
-      return `<div class="barra-fila"><span class="nom">${e}</span><span class="barra"><i style="width:${n / maxE * 100}%"></i></span><span class="v">${n}</span></div>`; }).join("")}</div></div>`;
+      return `<div class="barra-fila"><span class="nom">${ET_TXT(e)}</span><span class="barra"><i style="width:${n / maxE * 100}%"></i></span><span class="v">${n}</span></div>`; }).join("")}</div></div>`;
 
   const cel = ses.filter(s => s.dispositivo === "Celular").length;
   h += `<div class="tarjeta ancho"><h2>Dispositivo</h2><p class="ayuda">${visitas ? `${pct(cel, visitas)}% entra desde el celular y ${100 - pct(cel, visitas)}% desde la computadora.` : "Sin visitas en este periodo."}</p></div>`;
@@ -1166,17 +1194,27 @@ function statsPersona(p){
     aTiempo: pct(cont.filter(l => contactoDe(l) <= limiteSLA(l.fecha)).length, cont.length), nCont: cont.length
   };
 }
-function msjResumen(){
-  /* Sin emojis: el link de WhatsApp en computadora los convierte en "?". */
-  const fecha = new Date().toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"long" });
-  const act = datos.leads.filter(activo), venc = act.filter(fueraTiempo);
-  const manana = hoyInicio().getTime() + DIA;
-  const seg = act.filter(l => l.proximo && l.proximo.getTime() < manana);
-  const lineas = [`*RESUMEN DEL EQUIPO · ${fecha}*`, `Activos: ${act.length} · Fuera de tiempo: ${venc.length}`, ""];
-  { const s = statsPersona(); lineas.push(`*Daniel Romo (agendador)*: ${s.sinC.length} sin contactar · ${s.venc.length} fuera de tiempo · ${s.seg.length} seguimientos hoy · ${s.visitas.length} visitas agendadas o pagadas`); }
-  if(venc.length){ lineas.push("", "*Fuera de tiempo (atender ya)*"); venc.forEach(l => lineas.push(`- ${l.nombre} · llegó ${hace(l.fecha)}`, `  ${linkAsesor(l)}`)); }
-  if(seg.length){ lineas.push("", "*Seguimientos de hoy*"); seg.forEach(l => lineas.push(`- ${l.nombre} · intento ${Math.min(l.intentos + 1, 5)} de 5`, `  ${linkAsesor(l)}`)); }
-  return lineas.join("\n");
+/* Agendas de la semana para el grupo. El domingo (o el lunes temprano) manda la semana que empieza; cualquier otro día, la semana en curso. Sin emojis. */
+function semanaAgendas(){ const hoy = hoyInicio(); return hoy.getDay() === 0 ? lunes(1) : lunes(0); }
+function msjAgendas(){
+  const ini = semanaAgendas(), fin = new Date(ini.getTime() + 7 * DIA);
+  const fmtD = d => d.toLocaleDateString("es-MX", { day:"numeric", month:"long" });
+  const ev = eventosAgenda().filter(x => x.dia >= ini && x.dia < fin);
+  const tec = ev.filter(x => x.tipo === "tecnica").length, sh = ev.length - tec;
+  const l = [`*AGENDAS DE LA SEMANA · ${fmtD(ini)} al ${fmtD(new Date(fin.getTime() - DIA))}*`,
+    `${tec} ${tec === 1 ? "visita técnica" : "visitas técnicas"} · ${sh} en showroom, planta o entrega`];
+  for(let i = 0; i < 7; i++){
+    const d = new Date(ini.getTime() + i * DIA), del = ev.filter(x => x.dia.getTime() === d.getTime());
+    if(!del.length && i >= 5) continue;
+    const dia = d.toLocaleDateString("es-MX", { weekday:"long", day:"numeric" });
+    l.push("", `*${dia.charAt(0).toUpperCase() + dia.slice(1)}*`);
+    if(!del.length){ l.push("Sin citas"); continue; }
+    del.forEach(x => {
+      if(x.tipo === "tecnica") l.push(`- ${x.hora} · Visita técnica · ${x.l.nombre}`, `  ${x.l.ubic || x.l.zona || "ubicación pendiente"} · ${x.est[0].toLowerCase()} (${pesos(costoDe(x.l))})`);
+      else l.push(`- ${x.hora} · ${x.motivo === "Entrega de proyecto" ? "Entrega de proyecto" : "Showroom"} · ${x.l.nombre}`, `  ${x.motivo && x.motivo !== "Entrega de proyecto" ? x.motivo : "Av. Rosendo Márquez 17A"}${x.est[1] === "hecha" ? " · ya vino" : ""}`);
+    });
+  }
+  return l.join("\n");
 }
 function vistaEquipo(){
   const act = datos.leads.filter(activo), venc = act.filter(fueraTiempo);
@@ -1188,7 +1226,8 @@ function vistaEquipo(){
     <div class="tile"><div class="et">${I.inicio}Activos</div><div class="num">${act.length}</div><div class="sub">prospectos en seguimiento</div></div>
     <div class="tile ocultable"><div class="et">${I.cal}Respuesta promedio</div><div class="num">${prom ? fmtDur(prom) : "—"}</div><div class="sub">${pct(cont.filter(l => contactoDe(l) <= limiteSLA(l.fecha)).length, cont.length)}% contactados a tiempo</div></div>
   </div>`;
-  h += `<div class="barra-acciones"><a class="btn chico" href="https://wa.me/?text=${encodeURIComponent(msjResumen())}" target="_blank" rel="noopener">${I.enviar}Mandar resumen al grupo</a></div>`;
+  { const ini = semanaAgendas(), n = eventosAgenda().filter(x => x.dia >= ini && x.dia < new Date(ini.getTime() + 7 * DIA)).length;
+  h += `<div class="barra-acciones"><a class="btn chico" href="https://wa.me/?text=${encodeURIComponent(msjAgendas())}" target="_blank" rel="noopener">${I.enviar}Mandar agendas de la semana</a><span class="ayuda-btn">${hoyInicio().getDay() === 0 ? "Manda la semana que empieza mañana" : "Semana del " + ini.toLocaleDateString("es-MX", { day:"numeric", month:"short" }).replace(".", "")} · ${n} ${n === 1 ? "cita" : "citas"}</span></div>`; }
   { const s = statsPersona();
   h += `<div class="grupo-titulo"><b>Daniel Romo · agendador</b><span>Tiempo máximo: 2 horas de día, antes de las 10 am si llegó de noche</span></div><div class="equipo"><div class="persona-t">
       <div class="kpi4">
@@ -1199,7 +1238,6 @@ function vistaEquipo(){
       </div>
       <div class="pie-t"><span>Responde en <b>${s.prom ? fmtDur(s.prom) : "—"}</b></span><span><b>${s.nCont ? s.aTiempo + "%" : "—"}</b> a tiempo</span></div>
     </div></div>`; }
-  h += bloqueMsjAuto();
   const bloque = (titulo, ayuda, arr, extra) => arr.length ? `<div class="grupo-titulo"><b>${titulo}</b><span>${ayuda}</span></div><div class="lista">${arr.map(l => filaLead(l, extra && extra(l))).join("")}</div>` : "";
   h += bloque("Fuera de tiempo", "Atiéndelos primero", venc, l => `Llegó ${hace(l.fecha)}`);
   const manana = hoyInicio().getTime() + DIA;
@@ -1207,20 +1245,10 @@ function vistaEquipo(){
   const perdidos = datos.leads.filter(l => l.seguimiento === "Perdido");
   const mot = MOTIVOS_PERDIDO.map(m => [m, perdidos.filter(l => l.motivo === m).length]).concat([["Sin motivo", perdidos.filter(l => !l.motivo).length]]).filter(x => x[1]);
   const maxM = Math.max(1, ...mot.map(x => x[1]));
-  h += `<div class="grupo-titulo"><b>Por qué se pierden</b><span>${perdidos.length} prospectos perdidos</span></div><div class="tarjeta">${mot.length ? `<div class="desglose">${mot.map(([m, n]) =>
-    `<div class="barra-fila"><span class="nom">${m}</span><span class="barra"><i style="width:${n / maxM * 100}%"></i></span><span class="v">${n}</span></div>`).join("")}</div>` : `<p class="ayuda">Todavía no hay prospectos perdidos.</p>`}</div>`;
+  h += `<div class="grupo-titulo"><b>Por qué no califican</b><span>${perdidos.length} leads no calificados</span></div><div class="tarjeta">${mot.length ? `<div class="desglose">${mot.map(([m, n]) =>
+    `<div class="barra-fila"><span class="nom">${m}</span><span class="barra"><i style="width:${n / maxM * 100}%"></i></span><span class="v">${n}</span></div>`).join("")}</div>` : `<p class="ayuda">Todavía no hay leads no calificados.</p>`}</div>`;
   return h;
 }
-
-/* ---------- Mensajes automáticos de WhatsApp Business (los configura Daniel Romo en su app) ---------- */
-const MSJ_AUTO = [
-  { titulo: "Mensaje de bienvenida", donde: "Herramientas para la empresa → Mensaje de bienvenida",
-    texto: "Hola, gracias por escribir a Armadillo Diseño 👋 Soy Daniel Romo.\n\nEn un momento le atiendo personalmente. Para orientarle mejor, me gustaría platicar con usted un par de minutos por llamada.\n\n¿Con quién tengo el gusto y a qué hora le queda bien que le marque?" },
-  { titulo: "Mensaje de ausencia", donde: "Herramientas para la empresa → Mensaje de ausencia · de 8:00 pm a 7:30 am",
-    texto: "Hola, gracias por escribir a Armadillo Diseño 🌄 Soy Daniel Romo.\n\nEn este momento estamos fuera de horario, pero le respondo a primera hora. ¿Con quién tengo el gusto y a qué hora le queda bien que le marque mañana?" }
-];
-const bloqueMsjAuto = () => `<div class="grupo-titulo"><b>Mensajes automáticos de WhatsApp</b><span>Se configuran una vez en WhatsApp Business de Daniel Romo</span></div><div class="msj-auto">${MSJ_AUTO.map((m, i) =>
-  `<div class="tarjeta"><h2>${m.titulo}</h2><p class="ayuda">${m.donde}</p><div class="msj-texto">${esc(m.texto)}</div><div class="rapidos" style="padding:12px 0 0"><button data-accion="copiar-msj" data-i="${i}">Copiar mensaje</button></div></div>`).join("")}</div>`;
 
 /* ---------- Ficha del lead ---------- */
 /* ---------- Alta manual de leads ---------- */
@@ -1285,7 +1313,7 @@ async function guardarAlta(){
   }
 }
 function abrirFicha(folio){
-  fichaFolio = folio; pidiendo = null; editVisita = false; editShow = false; horaSel = ""; motivoSel = ""; verTodaAct = false;
+  fichaFolio = folio; pidiendo = null; editVisita = false; editShow = false; horaSel = ""; motivoSel = ""; verTodaAct = false; masHoras = false; okDomingo = "";
   const f = $("ficha"); f.hidden = false;
   requestAnimationFrame(() => { f.classList.add("abierta"); $("velo").classList.add("abierto"); });
   pintarFicha();
@@ -1348,12 +1376,12 @@ function msjDiagnostico(l){
 function siguientePaso(l){
   const s = l.seguimiento;
   if(s === "Perdido" || s === "Ganado") return null;
-  if(s === "Visita agendada") return { txt: "Cobrar la visita ($1,000) y pedir la ubicación", vence: l.visitaFecha ? l.visitaFecha.getTime() - DIA + 18 * 36e5 : 0 };
+  if(s === "Visita agendada") return { txt: `Cobrar la visita (${pesos(costoDe(l))}) y pedir la ubicación`, vence: l.visitaFecha ? l.visitaFecha.getTime() - DIA + 18 * 36e5 : 0 };
   if(s === "Visita pagada") return { txt: "Hacer la visita técnica", vence: l.visitaFecha ? l.visitaFecha.getTime() + 18 * 36e5 : 0 };
   if(s === "Visita realizada") return { txt: "Presentar render y propuesta en showroom (7 a 10 días)", vence: l.proximo ? l.proximo.getTime() + 18 * 36e5 : 0 };
   if(s === "Propuesta enviada") return { txt: "Seguimiento de la propuesta y pedir decisión", vence: l.proximo ? l.proximo.getTime() + 18 * 36e5 : 0 };
   if(!l.primerContacto && !l.ultimoContacto) return { txt: l.escribio ? "Mandar su diagnóstico (botón Diagnóstico) y preguntar sus dudas" : "Llamar o mandar el primer mensaje", vence: limiteSLA(l.fecha) };
-  if(l.intentos >= 5) return { txt: "Ya van 5 intentos: cerrar como perdido con su motivo", vence: 0 };
+  if(l.intentos >= 5) return { txt: "Ya van 5 intentos: marcar como lead no calificado con su motivo", vence: 0 };
   return { txt: l.proximo ? `Seguimiento: intento ${Math.min(l.intentos + 1, 5)} de 5` : "Registrar qué pasó y poner fecha de próximo contacto", vence: l.proximo ? l.proximo.getTime() + 18 * 36e5 : 0 };
 }
 function cajaSiguiente(l){
@@ -1421,7 +1449,7 @@ function msjCliente(l){
   const n = primerNombre(l.nombre), yo = `Hola ${n}, soy Daniel Romo, de Armadillo Diseño.`;
   const cocina = l.forma ? " " + l.forma.toLowerCase().replace(/^cocina /, "") : "";
   switch(l.seguimiento){
-    case "Visita agendada": return `${yo} Te escribo para confirmar tu visita técnica${l.visitaDia ? " del " + l.visitaDia : ""}. La visita tiene un costo de $1,000 que se abona completo a tu cocina, y si no avanzamos el render es tuyo. Puedes pagarla por transferencia, en efectivo o con tarjeta. ¿Cómo te acomoda? Y para dejarla confirmada, ¿me mandas tu ubicación por aquí?`;
+    case "Visita agendada": return `${yo} Te escribo para confirmar tu visita técnica${l.visitaDia ? " del " + l.visitaDia : ""}. La visita tiene un costo de ${pesos(costoDe(l))} que se abona completo a tu proyecto, y si no avanzamos el render es tuyo. Puedes pagarla por transferencia, en efectivo o con tarjeta. ¿Cómo te acomoda? Y para dejarla confirmada, ¿me mandas tu ubicación por aquí?`;
     case "Visita pagada": return `${yo} Ya quedó registrado tu pago, gracias. Nos vemos en tu visita${l.visitaDia ? " el " + l.visitaDia : ""}. Si tienes fotos de tu cocina actual o planos, mándamelos y llego con ideas.`;
     case "Visita realizada": return `${yo} Gracias por recibirnos. Ya estamos trabajando en el render de tu cocina. ¿Hay algo que se te haya ocurrido después de la visita y quieras que tomemos en cuenta?`;
     case "Propuesta enviada": return `${yo} ¿Qué te pareció el render de tu cocina? Si hay algo que quieras ajustar, lo platicamos y lo dejamos como te imaginas.`;
@@ -1458,7 +1486,7 @@ function msjCita(l){
     `Zona: ${l.zona || "sin dato"}`,
     `Cocina: ${[l.etapa, l.forma, l.tamano, l.acabado].filter(Boolean).join(" · ") || "sin dato"}`,
     `Inversión: ${l.inversion || "sin dato"} · Para cuándo: ${l.tiempo || "sin dato"}`,
-    `Pago de la visita ($1,000): ${pagada ? "PAGADO" : "PENDIENTE"}`,
+    `Pago de la visita (${pesos(costoDe(l))}): ${pagada ? "PAGADO" : "PENDIENTE"}`,
     "Van: Ing. Daniel García y Arq. Omar", "",
     `WhatsApp del cliente: https://wa.me/52${l.tel}`,
     `Ficha: ${linkAsesor(l)}`].join("\n");
@@ -1477,7 +1505,7 @@ function pintarFicha(){
   const vf = l.visitaFecha;
   let h = `<div class="persona"><span class="avatar ${esc(l.prioridad)}">${esc(iniciales(l.nombre))}</span>
     <h2 id="ficha-nombre">${esc(l.nombre)}</h2><p>Folio ${esc(l.folio)} · ${l.manual ? `dado de alta ${hace(l.fecha)}${l.origen ? " · " + esc(l.origen) : ""}${l.interes && l.interes !== "Cocina" ? " · " + esc(l.interes) : ""}` : `llegó ${hace(l.fecha)}`}</p>
-    <div class="pills"><span class="pill ${claseEtapa(l.seguimiento)}">${esc(l.seguimiento)}</span><span class="pill" style="background:var(--fill2)"><span class="punto ${esc(l.prioridad)}"></span>Prioridad ${esc(l.prioridad.toLowerCase())}</span>${l.escribio ? `<span class="pill wa">${I.wa}Ya le escribió a Daniel</span>` : ""}${l.pago ? `<span class="pill e-Visita-pagada">Abrió el link de pago</span>` : ""}${(s => s ? `<span class="pill" style="background:var(--fill2)"><span class="sla ${s.clase}">${s.txt}</span></span>` : "")(sla(l))}</div></div>`;
+    <div class="pills"><span class="pill ${claseEtapa(l.seguimiento)}">${esc(ET_TXT(l.seguimiento))}</span><span class="pill" style="background:var(--fill2)"><span class="punto ${esc(l.prioridad)}"></span>Prioridad ${esc(l.prioridad.toLowerCase())}</span>${l.escribio ? `<span class="pill wa">${I.wa}Ya le escribió a Daniel</span>` : ""}${l.pago ? `<span class="pill e-Visita-pagada">Abrió el link de pago</span>` : ""}${(s => s ? `<span class="pill" style="background:var(--fill2)"><span class="sla ${s.clase}">${s.txt}</span></span>` : "")(sla(l))}</div></div>`;
   h += `<div class="acciones">
     <a class="accion" id="a-wa" href="https://wa.me/52${esc(l.tel)}?text=${encodeURIComponent(msjCliente(l))}" target="_blank" rel="noopener">${I.wa}WhatsApp</a>
     <a class="accion" id="a-tel" href="tel:+52${esc(l.tel)}">${I.tel}Llamar</a>
@@ -1487,15 +1515,16 @@ function pintarFicha(){
   const tieneVisita = apartoVisita(l) || l.visitaDia || l.visitaFecha;
   const formVisita = `<p class="form-t">${tieneVisita ? "Nueva fecha de la visita técnica" : "Agendar visita técnica"}</p>
       <div class="linea-form"><input type="date" id="f-vfecha" value="${vf ? isoDia(vf) : ""}" min="${isoDia(new Date())}" aria-label="Día de la visita técnica"></div>
-      <div class="horas" role="group" aria-label="Horario de la visita">${HORARIOS_VISITA.map(x => `<button data-vhora="${x}" aria-pressed="${horaSel === x}">${horaCorta(x)}</button>`).join("")}</div>
-      <p class="nota-caja">Lunes a viernes, de 12 a 5. Duran 1 hora y van el Ing. Daniel García y el Arq. Omar.</p>
+      <div class="horas" role="group" aria-label="Horario de la visita">${botonesHora(HORARIOS_VISITA, "vhora", horaSel)}</div>
+      <div class="linea-form costo"><label for="f-costo">Costo de la visita</label><span class="pre">$</span><input type="number" inputmode="numeric" id="f-costo" value="${costoDe(l)}" min="0" step="50"></div>
+      <p class="nota-caja">Lunes a sábado, de 7 am a 9 pm (lo normal es de 10 a 5). Domingo solo en casos especiales. Duran 1 hora y van el Ing. Daniel García y el Arq. Omar.</p>
       <div class="rapidos"><button class="btn chico" id="g-visita" style="color:#fff">Guardar visita</button>${tieneVisita ? `<button data-cancelar-form>Cancelar</button>` : ""}</div>`;
   if(tieneVisita){
     h += `<p class="seccion-t">Visita técnica</p><div class="caja"><div class="visita-caja">
       <span class="cal"><small>${vf ? vf.toLocaleDateString("es-MX",{weekday:"short"}).replace(".","") : "—"}</small><b>${vf ? vf.getDate() : "?"}</b></span>
       <span class="txt"><b>${esc(l.visitaDia || (vf ? diaLargo(vf) : "Sin fecha"))}</b><span>${esc(l.visitaHora || "")}${l.ubic ? " · " + esc(l.ubic) : ""}</span></span>
       ${l.seguimiento === "Nuevo" || l.seguimiento === "Contactado" ? `<button class="btn chico" id="confirmar-visita">Confirmar</button>` : ""}</div>
-      <div class="dato"><span>Van a la visita</span><b>Ing. Daniel García y Arq. Omar</b></div>
+      <div class="dato"><span>Van a la visita</span><b>Ing. Daniel García y Arq. Omar</b></div><div class="dato"><span>Costo de la visita</span><b>${pesos(costoDe(l))}${l.seguimiento === "Visita pagada" || ["Visita realizada","Propuesta enviada","Ganado"].includes(l.seguimiento) ? " · pagada" : ""}</b></div>
       ${editVisita ? formVisita : `<div class="rapidos">${l.seguimiento === "Visita agendada" || l.seguimiento === "Visita pagada" ? `<a class="btn chico" id="cita-grupo" href="https://wa.me/?text=${encodeURIComponent(msjCita(l))}" target="_blank" rel="noopener" style="color:#fff">${I.enviar}Mandar cita al grupo de marketing</a>` : ""}${activo(l) ? `<button id="cambiar-visita">Cambiar fecha</button>` : ""}</div>`}</div>`;
   } else if(activo(l)){
     h += `<p class="seccion-t">Visita técnica</p><div class="caja">${editVisita ? formVisita : `<div class="rapidos" style="padding-top:12px"><button id="cambiar-visita">Agendar visita técnica</button></div>`}</div>`;
@@ -1505,9 +1534,9 @@ function pintarFicha(){
   if(sf || activo(l)){
     const formShow = `<p class="form-t">${sf ? "Nueva fecha en el showroom" : "Agendar visita al showroom"}</p>
       <div class="linea-form"><input type="date" id="f-sfecha" value="${sf ? isoDia(sf) : ""}" min="${isoDia(new Date())}" aria-label="Día de la visita al showroom"></div>
-      <div class="horas sh" role="group" aria-label="Hora en el showroom">${HORAS_SHOWROOM.map(x => `<button data-shora="${x}" aria-pressed="${horaSel === x}">${horaCorta(x)}</button>`).join("")}</div>
+      <div class="horas sh" role="group" aria-label="Hora en el showroom">${botonesHora(HORAS_SHOWROOM, "shora", horaSel)}</div>
       <div class="horas sh" role="group" aria-label="Para qué viene">${MOTIVOS_SHOWROOM.map(x => `<button data-smotivo="${x}" aria-pressed="${motivoSel === x}">${x}</button>`).join("")}</div>
-      <p class="nota-caja">Lunes a viernes, de 10 a 5. Av. Rosendo Márquez 17A, col. La Paz.</p>
+      <p class="nota-caja">Visitas al showroom o a la planta y entregas de proyecto. Lunes a sábado, de 7 am a 9 pm; domingo solo en casos especiales. Av. Rosendo Márquez 17A, col. La Paz.</p>
       <div class="rapidos"><button class="btn chico" id="g-show" style="color:#fff;background:var(--madera)">Guardar</button><button data-cancelar-form>Cancelar</button></div>`;
     h += `<p class="seccion-t">Visita al showroom</p><div class="caja">`;
     if(sf){
@@ -1519,8 +1548,8 @@ function pintarFicha(){
     h += `</div>`;
   }
   h += `<p class="seccion-t">Etapa</p><div class="caja"><div class="etapas" role="group" aria-label="Etapa de seguimiento">${ETAPAS.map(e =>
-    `<button data-etapa="${e}" aria-pressed="${l.seguimiento === e}">${e}</button>`).join("")}</div>
-    ${pidiendo === "perdido" ? `<div class="motivos"><p>¿Por qué se perdió?</p>${MOTIVOS_PERDIDO.map(m => `<button data-motivo="${m}">${m}</button>`).join("")}<button class="cancelar" data-cancelar>Cancelar</button></div>` : ""}
+    `<button data-etapa="${e}" aria-pressed="${l.seguimiento === e}">${ET_TXT(e)}</button>`).join("")}</div>
+    ${pidiendo === "perdido" ? `<div class="motivos"><p>¿Por qué no calificó?</p>${MOTIVOS_PERDIDO.map(m => `<button data-motivo="${m}">${m}</button>`).join("")}<button class="cancelar" data-cancelar>Cancelar</button></div>` : ""}
     ${l.seguimiento === "Perdido" && l.motivo ? `<div class="dato"><span>Motivo</span><b>${esc(l.motivo)}</b></div>` : ""}
     ${l.ultimoContacto ? `<div class="dato"><span>Último contacto</span><b>${hace(l.ultimoContacto)}</b></div>` : `<div class="dato"><span>Último contacto</span><b style="color:var(--red)">Sin contactar</b></div>`}</div>`;
   if(l.seguimiento === "Nuevo" || l.seguimiento === "Contactado"){
@@ -1529,7 +1558,7 @@ function pintarFicha(){
     h += `<p class="seccion-t">Seguimiento · intento ${Math.min(l.intentos, 5)} de 5</p><div class="caja">
       <div class="tracker">${CADENCIA.map((d, i) => `<div class="${i < l.intentos ? "hecho" : i === l.intentos ? "sig" : ""}"><i>${i + 1}</i><span>Día ${d}${base ? "<br>" + fechaI(i) : ""}</span></div>`).join("")}</div>
       ${l.intentos >= 5
-        ? `<p class="nota-caja alerta">Ya van 5 intentos. Si no respondió, márcalo como <b>Perdido</b> y elige el motivo.</p>`
+        ? `<p class="nota-caja alerta">Ya van 5 intentos. Si no respondió, márcalo como <b>Lead no calificado</b> y elige el motivo.</p>`
         : `<p class="nota-caja">Cada vez que tocas WhatsApp o Llamar se registra un intento (uno por día) y la fecha del siguiente se pone sola${l.proximo ? `: <b>${l.proximo.toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"short"})}</b>` : ""}.</p>`}</div>`;
   }
   h += `<p class="seccion-t">Próximo contacto</p><div class="caja">
@@ -1548,7 +1577,7 @@ function pintarFicha(){
     ${l.rango.length === 2 ? dato("Rango interno", fmtPesos(l.rango[0]) + " – " + fmtPesos(l.rango[1])) : ""}
     ${dato("Anuncio", l.anuncio)}${dato("Dispositivo", l.dispositivo)}</div>`;
   if(AGENTE_URL || DEMO) h += `<p class="seccion-t">Asistente de WhatsApp</p><div class="caja" id="agente-caja"></div>`;
-  h += `<p class="seccion-t">Cierre</p><div class="caja"><div class="linea-form"><input type="number" inputmode="numeric" id="f-monto" placeholder="Monto cerrado en pesos" value="${l.monto || ""}" aria-label="Monto cerrado"><button class="btn chico sec" id="g-monto">Guardar</button></div></div>`;
+  h += `<p class="seccion-t">Cierre</p><div class="caja"><div class="linea-form"><input type="text" inputmode="numeric" id="f-monto" placeholder="Monto depositado en pesos" value="${l.monto || ""}" aria-label="Monto cerrado"><button class="btn chico sec" id="g-monto">Guardar</button></div></div>`;
   $("ficha-cuerpo").innerHTML = h;
   if(AGENTE_URL || DEMO) pintarAgente(l);
 
@@ -1579,19 +1608,24 @@ function pintarFicha(){
     if(e === "Perdido"){ pidiendo = "perdido"; pintarFicha(); return; }
     guardar(l.folio, { seguimiento: e }, "Etapa: " + e);
   });
-  document.querySelectorAll("[data-motivo]").forEach(b => b.onclick = () => { pidiendo = null; guardar(l.folio, { seguimiento: "Perdido", motivo: b.dataset.motivo }, "Perdido: " + b.dataset.motivo); });
+  document.querySelectorAll("[data-motivo]").forEach(b => b.onclick = () => { pidiendo = null; guardar(l.folio, { seguimiento: "Perdido", motivo: b.dataset.motivo }, "Lead no calificado: " + b.dataset.motivo); });
   document.querySelectorAll("[data-cancelar]").forEach(b => b.onclick = () => { pidiendo = null; pintarFicha(); });
   $("g-proximo").onclick = () => guardar(l.folio, { proximo: $("f-proximo").value }, $("f-proximo").value ? "Próximo contacto guardado" : "Próximo contacto quitado");
   document.querySelectorAll("[data-dias]").forEach(b => b.onclick = () => {
     const n = Number(b.dataset.dias); const d = hoyInicio(); d.setDate(d.getDate() + n);
     guardar(l.folio, { proximo: n ? isoDia(d) : "" }, n ? "Próximo contacto guardado" : "Próximo contacto quitado");
   });
-  $("g-monto").onclick = () => guardar(l.folio, { monto: $("f-monto").value }, "Monto guardado");
+  $("g-monto").onclick = () => {
+    const v = String($("f-monto").value).replace(/[^\d.]/g, ""), n = Math.round(Number(v) || 0);
+    const c = { monto: n || "" };
+    if(n > 0 && l.seguimiento !== "Ganado") c.seguimiento = "Ganado";   /* un monto depositado es una venta: así cuenta en Métricas */
+    guardar(l.folio, c, n > 0 && c.seguimiento ? "Monto guardado. El lead pasó a Ganado." : "Monto guardado");
+  };
   $("g-nota").onclick = () => { const t = $("f-nota").value.trim(); if(!t){ $("f-nota").focus(); toast("Escribe la nota antes de agregarla."); return; } guardar(l.folio, { nota: t }, "Nota agregada"); };
   const vt = $("ver-todo"); if(vt) vt.onclick = () => { verTodaAct = !verTodaAct; pintarFicha(); };
 
   /* Formularios de visita técnica y showroom */
-  const abrirForm = cual => { editVisita = cual === "v"; editShow = cual === "s"; horaSel = ""; motivoSel = cual === "s" ? (l.showroomMotivo || "") : ""; pintarFicha(); };
+  const abrirForm = cual => { editVisita = cual === "v"; editShow = cual === "s"; horaSel = ""; masHoras = false; okDomingo = ""; motivoSel = cual === "s" ? (l.showroomMotivo || "") : ""; pintarFicha(); };
   const cv2 = $("cambiar-visita"); if(cv2) cv2.onclick = () => abrirForm("v");
   const cs = $("cambiar-show"); if(cs) cs.onclick = () => abrirForm("s");
   document.querySelectorAll("[data-cancelar-form]").forEach(b => b.onclick = () => abrirForm(""));
@@ -1599,20 +1633,26 @@ function pintarFicha(){
   document.querySelectorAll("[data-vhora]").forEach(b => b.onclick = () => { horaSel = b.dataset.vhora; marcar("[data-vhora]", "vhora", horaSel); });
   document.querySelectorAll("[data-shora]").forEach(b => b.onclick = () => { horaSel = b.dataset.shora; marcar("[data-shora]", "shora", horaSel); });
   document.querySelectorAll("[data-smotivo]").forEach(b => b.onclick = () => { motivoSel = b.dataset.smotivo; marcar("[data-smotivo]", "smotivo", motivoSel); });
-  const diaHabil = v => { const [a, m, d] = v.split("-").map(Number), f = new Date(a, m - 1, d); return f.getDay() !== 0 && f.getDay() !== 6 ? f : null; };
+  document.querySelectorAll("[data-mas-horas]").forEach(b => b.onclick = () => { masHoras = true; const vf0 = $("f-vfecha"), sf0 = $("f-sfecha"), cv0 = $("f-costo"); const keep = [vf0 && vf0.value, sf0 && sf0.value, cv0 && cv0.value]; pintarFicha();
+    if(keep[0] && $("f-vfecha")) $("f-vfecha").value = keep[0]; if(keep[1] && $("f-sfecha")) $("f-sfecha").value = keep[1]; if(keep[2] && $("f-costo")) $("f-costo").value = keep[2]; });
+  /* Lunes a sábado sin problema; el domingo pide tocar Guardar una segunda vez para confirmar que es un caso especial. */
+  const diaHabil = (v, cual) => { const [a, m, d] = v.split("-").map(Number), f = new Date(a, m - 1, d);
+    if(f.getDay() !== 0 || okDomingo === cual + v) return f;
+    okDomingo = cual + v; toast("Es domingo. Si es un caso especial, toca Guardar otra vez."); return null; };
   const gv = $("g-visita"); if(gv) gv.onclick = () => {
     const v = $("f-vfecha").value; if(!v){ toast("Elige el día de la visita."); return; } if(!horaSel){ toast("Elige el horario."); return; }
-    const f = diaHabil(v); if(!f){ toast("Las visitas técnicas son de lunes a viernes."); return; }
-    const c = { visita_dia: diaLargo(f), visita_horario: horaSel, visita_fecha: v };
+    const f = diaHabil(v, "v"); if(!f) return;
+    const costo = Math.round(Number($("f-costo").value)); if(!(costo >= 0) || $("f-costo").value === ""){ toast("Escribe el costo de la visita."); return; }
+    const c = { visita_dia: diaLargo(f), visita_horario: horaSel, visita_fecha: v, costo_visita: costo };
     if(l.seguimiento === "Nuevo" || l.seguimiento === "Contactado"){ c.seguimiento = "Visita agendada"; c.contacto = "Agendó visita"; }
-    editVisita = false; horaSel = "";
+    editVisita = false; horaSel = ""; masHoras = false; okDomingo = "";
     guardar(l.folio, c, "Visita técnica guardada");
   };
   const gs = $("g-show"); if(gs) gs.onclick = () => {
     const v = $("f-sfecha").value; if(!v){ toast("Elige el día."); return; } if(!horaSel){ toast("Elige la hora."); return; }
-    const f = diaHabil(v); if(!f){ toast("El showroom abre de lunes a viernes."); return; }
+    const f = diaHabil(v, "s"); if(!f) return;
     const c = { showroom_fecha: v, showroom_dia: diaLargo(f), showroom_horario: horaSel, showroom_motivo: motivoSel || MOTIVOS_SHOWROOM[0] };
-    editShow = false; horaSel = ""; motivoSel = "";
+    editShow = false; horaSel = ""; motivoSel = ""; masHoras = false; okDomingo = "";
     guardar(l.folio, c, "Visita al showroom guardada");
   };
   const sv = $("show-vino"); if(sv) sv.onclick = () => guardar(l.folio, { showroom_realizado: true }, "Listo: vino al showroom");
@@ -1740,6 +1780,7 @@ function demoApi(p){
     if(c.contacto) l["Último contacto"] = Date.now();
     if(c.proximo !== undefined) l["Próximo contacto"] = c.proximo;
     if(c.monto !== undefined) l["Monto cerrado"] = c.monto;
+    if(c.costo_visita !== undefined) l["Costo visita"] = c.costo_visita;
     if(c.responsable !== undefined){ l["Responsable"] = c.responsable; l["Asignado"] = c.responsable ? Date.now() : ""; }
     if(c.contacto && !l["Primer contacto"]) l["Primer contacto"] = Date.now();
     if(c.intento) l["Intentos"] = (Number(l["Intentos"]) || 0) + 1;
