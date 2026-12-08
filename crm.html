@@ -375,6 +375,20 @@ details.hist .notas p{font-size:13px;color:var(--text2)}
 .kpi .delta{font-size:12px;font-weight:600;margin-top:4px}.delta.sube{color:color-mix(in srgb,var(--green) 75%,var(--text))}.delta.baja{color:color-mix(in srgb,var(--red) 80%,var(--text))}.delta.igual{color:var(--text3)}
 .aviso-pend{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--orange) 12%,var(--card));font-size:14px;line-height:1.4}
 .aviso-pend svg{width:18px;height:18px;flex:none;color:color-mix(in srgb,var(--orange) 85%,var(--text));margin-top:1px}
+/* Recabado por semana */
+.rec-caja{padding:6px 16px 10px}
+.rec-cab{display:flex;align-items:center;gap:10px;padding:12px 0 10px;border-bottom:1px solid var(--sep);flex-wrap:wrap}
+.rec-cab > b{font-size:18px;font-weight:700;letter-spacing:-.02em;min-width:150px;text-align:center}
+.rec-cab .flecha[disabled]{opacity:.35}
+.rec-total{margin-left:auto;display:grid;text-align:right;line-height:1.2}.rec-total small{font-size:12px;color:var(--text2)}.rec-total b{font-size:24px;font-weight:700;color:color-mix(in srgb,var(--green) 70%,var(--text))}
+.rec-fila{display:grid;grid-template-columns:150px minmax(0,1fr) 210px 190px;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--sep)}
+.rec-fila:last-child{border-bottom:0}
+.rec-sem b{display:block;font-size:15px}.rec-sem small,.rec-v small{display:block;font-size:12.5px;color:var(--text2)}
+.rec-barra{height:10px;border-radius:10px;background:var(--fill);overflow:hidden}.rec-barra i{display:block;height:100%;border-radius:10px;background:var(--green)}
+.rec-v b{font-size:17px;font-weight:700}
+.rec-est{font-size:12.5px;font-weight:600;color:var(--text2);text-align:right}
+.rec-fila.curso{background:color-mix(in srgb,var(--accent) 7%,transparent);margin:0 -16px;padding:12px 16px;border-radius:12px}
+.rec-fila.curso .rec-est{color:var(--accent)}.rec-fila.futura{opacity:.5}
 /* Calendario grande */
 .calendario.grande{position:fixed;inset:0;z-index:45;background:var(--bg);overflow:auto;padding:18px max(18px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
 .calendario.grande .semana-nav{margin-top:0;position:sticky;top:-18px;background:var(--bg);padding:14px 0 8px;z-index:2}
@@ -438,7 +452,9 @@ body.sin-scroll{overflow:hidden}
 .ver-todo{display:block;width:100%;color:var(--accent);font-size:14px;padding:10px 14px 12px;text-align:left;border-top:1px solid var(--sep)}
 @media (max-width:900px){
   .semana{grid-template-columns:1fr;gap:6px}
-  .kpis.cinco{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.cinco .kpi.dinero{grid-column:1/-1}
+  .kpis.cinco{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rec-fila{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.rec-barra{grid-column:1/-1;order:3}.rec-est{grid-column:1/-1;order:4;text-align:left}
+  .rec-v{text-align:right}.rec-total{margin-left:0;width:100%;text-align:left}.rec-cab > b{min-width:0}.kpis.cinco .kpi.dinero{grid-column:1/-1}
   .mes{gap:3px}.mes-dia{min-height:74px;padding:4px;border-radius:9px}.mes-cab{padding:0 2px;font-size:10.5px}
   .mes-evt{padding:2px 4px;font-size:11px;gap:3px}.mes-evt span,.mes-evt .hl{display:none}.mes-evt .hc{display:inline}
   .calendario.grande .dia{min-height:0}
@@ -605,7 +621,8 @@ let confMas = false;   /* lista completa de visitas por confirmar */
 let pidiendo = null;   /* "perdido" o { resp } mientras se elige un motivo en la ficha */
 let semana = 0, actFiltro = "todo", actMas = false;
 let calModo = store.get("ad_cal_modo") || "semana", calGrande = false, mesOff = 0;   /* Agenda: vista semana/mes y calendario a pantalla completa */
-let kpiPer = store.get("ad_kpi_per") || "7", kpiDesde = "", kpiHasta = "";      /* Agenda: periodo de los indicadores */                               /* Agenda: semana visible (0 = esta) y filtro de actividad */
+let kpiPer = store.get("ad_kpi_per") || "7", kpiDesde = "", kpiHasta = "";
+let recMes = 0;   /* Agenda: mes visible en "Recabado por semana" (0 = este mes) */      /* Agenda: periodo de los indicadores */                               /* Agenda: semana visible (0 = esta) y filtro de actividad */
 let editVisita = false, editShow = false, horaSel = "", motivoSel = "", verTodaAct = false, masHoras = false, okDomingo = "";   /* formularios de la ficha */
 
 /* ---------- Utilidades de fecha y formato ---------- */
@@ -770,13 +787,14 @@ function aplicarLocal(l, c){
 /* ---------- Navegación ---------- */
 function ir(v){ vista = v; store.set("ad_crm_vista", v); render(); window.scrollTo(0,0); }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-cal-modo],[data-cal-mover],[data-cal-grande],[data-kper],[data-hecha],[data-pago],[data-quitar-pago],[data-ir],[data-accion],[data-lead],[data-filtro],[data-periodo],[data-etapa-filtro],[data-embudo],[data-semana],[data-act-filtro]");
+  const b = e.target.closest("[data-rec-mes],[data-cal-modo],[data-cal-mover],[data-cal-grande],[data-kper],[data-hecha],[data-pago],[data-quitar-pago],[data-ir],[data-accion],[data-lead],[data-filtro],[data-periodo],[data-etapa-filtro],[data-embudo],[data-semana],[data-act-filtro]");
   if(!b) return;
   if(b.dataset.semana !== undefined){ semana = b.dataset.semana === "0" ? 0 : semana + Number(b.dataset.semana); render(); return; }
   if(b.dataset.calModo){ calModo = b.dataset.calModo; store.set("ad_cal_modo", calModo); render(); return; }
   if(b.dataset.calMover !== undefined){ const v = Number(b.dataset.calMover);
     if(calModo === "mes") mesOff = v === 0 ? 0 : mesOff + v; else semana = v === 0 ? 0 : semana + v; render(); return; }
   if(b.dataset.calGrande){ calGrande = !calGrande; document.body.classList.toggle("sin-scroll", calGrande); render(); return; }
+  if(b.dataset.recMes){ recMes = Math.min(0, recMes + Number(b.dataset.recMes)); render(); return; }
   if(b.dataset.kper){ kpiPer = b.dataset.kper; store.set("ad_kpi_per", kpiPer); render(); return; }
   if(b.dataset.hecha){ const f = b.dataset.hecha, l = datos.leads.find(x => x.folio === f);
     (async () => { if(l && sinPago(l)) await guardar(f, { seguimiento: "Visita pagada", nota: "Pago de visita registrado" });
@@ -1113,6 +1131,41 @@ function panelKpis(ev){
       ${tarjeta("Recabado en visitas", I.pesos, k.recabado, ant.recabado, `${k.hechas} ${k.hechas === 1 ? "visita pagada y hecha" : "visitas pagadas y hechas"}`, null, true, "dinero")}
     </div>`;
 }
+/* ---------- Recabado por semana ----------
+   Semanas de lunes a domingo; lo recabado se revisa cada domingo. Una semana es del mes donde cae su jueves,
+   así cada mes queda con 4 o 5 semanas completas y ninguna se cuenta dos veces. */
+function semanasDelMes(y, m){
+  const out = [];
+  const d = new Date(y, m, 1); d.setDate(1 - ((d.getDay() + 6) % 7));   /* lunes de la semana del día 1 */
+  for(let i = 0; i < 7; i++){
+    const lun = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i * 7), jue = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + 3);
+    if(jue.getMonth() === m && jue.getFullYear() === y) out.push(lun);
+  }
+  return out;
+}
+function panelRecabado(ev){
+  const hoy = hoyInicio().getTime(), base = new Date(hoyInicio().getFullYear(), hoyInicio().getMonth() + recMes, 1);
+  const y = base.getFullYear(), m = base.getMonth();
+  const fmt = t => new Date(t).toLocaleDateString("es-MX", { day:"numeric", month:"short" }).replace(".", "");
+  const filas = semanasDelMes(y, m).map((lun, i) => {
+    const a = lun.getTime(), b = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + 7).getTime(), dom = b - DIA;
+    const hechas = ev.filter(x => x.tipo === "tecnica" && x.est[1] === "hecha" && !sinPago(x.l) && x.dia.getTime() >= a && x.dia.getTime() < b);
+    const cobradas = datos.leads.filter(l => costoDe(l) > 0 && pagoFecha(l) >= a && pagoFecha(l) < b);
+    const estado = hoy > dom ? "cerrada" : hoy >= a ? "curso" : "futura";
+    return { n: i + 1, a, dom, estado, rec: hechas.reduce((s, x) => s + costoDe(x.l), 0), visitas: hechas.length,
+      cobrado: cobradas.reduce((s, l) => s + costoDe(l), 0), pagos: cobradas.length };
+  });
+  const total = filas.reduce((s, f) => s + f.rec, 0), totalV = filas.reduce((s, f) => s + f.visitas, 0), max = Math.max(1, ...filas.map(f => f.rec));
+  const mesTxt = base.toLocaleDateString("es-MX", { month:"long", year:"numeric" });
+  return `<div class="grupo-titulo"><b>Recabado por semana</b><span>Se revisa cada domingo. Solo cuenta visitas pagadas y confirmadas como hechas</span></div>
+    <div class="caja rec-caja"><div class="rec-cab"><button class="flecha" data-rec-mes="-1" aria-label="Mes anterior">‹</button><b>${mesTxt.charAt(0).toUpperCase() + mesTxt.slice(1)}</b><button class="flecha" data-rec-mes="1" aria-label="Mes siguiente" ${recMes >= 0 ? "disabled" : ""}>›</button>
+      <span class="rec-total"><small>Total del mes</small><b class="num">${pesos(total)}</b><small>${totalV} ${totalV === 1 ? "visita" : "visitas"}</small></span></div>
+      ${filas.map(f => `<div class="rec-fila ${f.estado}"><span class="rec-sem"><b>Semana ${f.n}</b><small>${fmt(f.a)} al ${fmt(f.dom)}</small></span>
+        <span class="rec-barra"><i style="width:${f.rec ? Math.max(4, f.rec / max * 100) : 0}%"></i></span>
+        <span class="rec-v"><b class="num">${f.estado === "futura" ? "—" : pesos(f.rec)}</b><small>${f.estado === "futura" ? "Por venir" : `${f.visitas} ${f.visitas === 1 ? "visita" : "visitas"}${f.pagos ? ` · cobrado en la semana: ${pesos(f.cobrado)}` : ""}`}</small></span>
+        <span class="rec-est">${f.estado === "cerrada" ? "Cerrada" : f.estado === "curso" ? `En curso · se revisa el dom ${new Date(f.dom).getDate()}` : ""}</span></div>`).join("")}
+    </div>`;
+}
 /* ---------- Calendario: semana o mes, normal o a pantalla completa ---------- */
 function barraCal(ini, sabado, fmtD){
   const mesD = new Date(hoyInicio().getFullYear(), hoyInicio().getMonth() + mesOff, 1);
@@ -1178,6 +1231,7 @@ function vistaAgenda(){
   if(pend.length) h += `<div class="grupo-titulo"><b>¿Se hizo la visita?</b><span>Confírmalo al día siguiente. Al confirmarla, su costo pasa a lo recabado</span></div>
     <div class="lista confirmar">${pend.slice().reverse().slice(0, confMas ? 200 : 3).map(x => `<div class="conf-fila"><button class="conf-info" data-lead="${esc(x.l.folio)}"><b>${esc(x.l.nombre)}</b><span>${x.dia.toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"short" }).replace(".", "")} · ${esc(x.hora)} · ${!costoDe(x.l) ? "sin costo" : sinPago(x.l) ? pesos(costoDe(x.l)) + " sin pago registrado" : pesos(costoDe(x.l)) + " pagada"}</span></button>
       <div class="conf-btns"><button class="btn chico" data-hecha="${esc(x.l.folio)}">${sinPago(x.l) ? `Sí se hizo y pagó ${pesos(costoDe(x.l))}` : "Sí se hizo"}</button><button class="btn chico sec" data-lead="${esc(x.l.folio)}">No, reagendar</button></div></div>`).join("")}${pend.length > 3 ? `<button class="ver-todo" data-accion="conf-mas">${confMas ? "Ver menos" : `Ver las ${pend.length} por confirmar`}</button>` : ""}</div>`;
+  h += panelRecabado(ev);
   h += `<div class="calendario${calGrande ? " grande" : ""}" id="cal">` + barraCal(ini, sabado, fmtD) + (calModo === "mes" ? calMes(ev, hoy) : calSemana(ini, enSemana, hoy)) + `</div>`;
   const de = dispEstado[semana];
   h += `<div class="grupo-titulo"><b>Showroom y taller</b><span>Las horas que marcan Daniel y Omar en su link. Romo agenda el showroom en las horas verdes</span></div>
