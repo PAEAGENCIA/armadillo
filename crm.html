@@ -738,7 +738,10 @@ document.addEventListener("click", e => {
   if(b.dataset.hecha){ const f = b.dataset.hecha, l = datos.leads.find(x => x.folio === f);
     (async () => { if(l && sinPago(l)) await guardar(f, { seguimiento: "Visita pagada" });
       guardar(f, { seguimiento: "Visita realizada", nota: "Visita confirmada como hecha" }, "Visita confirmada. Ya cuenta en lo recabado."); })(); return; }
-  if(b.dataset.pago){ guardar(b.dataset.pago, { seguimiento: "Visita pagada" }, "Pago registrado."); return; }
+  if(b.dataset.pago){ const f = b.dataset.pago, l = datos.leads.find(x => x.folio === f), prev = l && l.seguimiento;
+    /* Si ya va más adelante (visita hecha, propuesta, ganado), se registra el pago y se regresa a su etapa: el lead no retrocede. */
+    (async () => { if(["Visita realizada", "Propuesta enviada", "Ganado"].includes(prev)){ await guardar(f, { seguimiento: "Visita pagada" }); guardar(f, { seguimiento: prev }, "Pago registrado."); }
+      else guardar(f, { seguimiento: "Visita pagada" }, "Pago registrado."); })(); return; }
   if(b.dataset.actFiltro){ actFiltro = b.dataset.actFiltro; actMas = false; render(); return; }
   if(b.dataset.accion === "conf-mas"){ confMas = !confMas; render(); return; }
   if(b.dataset.accion === "act-mas"){ actMas = !actMas; render(); return; }
