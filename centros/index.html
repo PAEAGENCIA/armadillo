@@ -187,7 +187,9 @@ h1,h2,h3{font-weight:300;line-height:1.08;letter-spacing:-.015em;text-wrap:balan
 .cierre .ceja{color:var(--madera)}
 .cierre h2{font-size:clamp(36px,4.6vw,60px);margin-top:12px}
 .cierre p{color:rgba(255,255,255,.78);margin:16px 0 0;max-width:32em}
-.cierre ol{margin:20px 0 28px;padding:0;list-style:none;display:grid;gap:12px}
+.cierre .ol-tit{margin:22px 0 0;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--madera);font-weight:500}
+.cierre ol{margin:14px 0 28px;padding:0;list-style:none;display:grid;gap:14px}
+.cierre ol li b{color:#fff;font-weight:500}
 .cierre ol li{display:flex;gap:14px;align-items:flex-start;color:rgba(255,255,255,.88)}
 .cierre ol li span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:15px;flex:none}
 .cierre .btn.pri{background:var(--madera);color:var(--noche);box-shadow:0 12px 30px -12px rgba(217,174,115,.7)}
@@ -201,6 +203,11 @@ h1,h2,h3{font-weight:300;line-height:1.08;letter-spacing:-.015em;text-wrap:balan
 .contacto dl div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;font-size:15.5px}
 .contacto dt{opacity:.65}
 .contacto dd{margin:0;overflow-wrap:anywhere}
+.contacto .zonas{border-top:1px solid rgba(255,255,255,.14);padding-top:16px;display:grid;gap:4px}
+.contacto .zonas small{font-size:13px;opacity:.65}
+.contacto .zonas p{margin:0;font-size:17px;line-height:1.45;color:#fff}
+.contacto .zonas a{font-size:15.5px;color:var(--madera)}
+@media (max-width:520px){.contacto dl div{grid-template-columns:1fr;gap:0}.contacto dt{font-size:13px}}
 .legal{padding-block:30px 140px;color:var(--tinta-3);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 /* ---------- Ficha del modelo ---------- */
@@ -390,11 +397,12 @@ textarea{width:100%;min-height:84px;resize:vertical;background:var(--blanco);bor
           <div>
             <span class="ceja">Paso 2</span>
             <h2 id="t-muro">Agenda tu visita</h2>
-            <p>El arquitecto y el ingeniero van a tu casa, miden tu espacio y te ayudan a elegir los colores y materiales que van con ella. La visita cuesta $1,500 y se abona completa a tu mueble.</p>
+            <p>El ingeniero en jefe y uno de los arquitectos de nuestro equipo se presentan en tu casa, miden tu espacio y te ayudan a elegir los colores y materiales que van con ella. La visita cuesta $1,500 y se abona completa a tu mueble.</p>
+            <p class="ol-tit">Así es la visita</p>
             <ol>
-              <li><span>1</span>Escríbenos por WhatsApp con el modelo que te gustó.</li>
-              <li><span>2</span>Agendamos el día y la hora de tu visita.</li>
-              <li><span>3</span>Medimos, definimos acabados y te damos el precio final.</li>
+              <li><span>1</span><div><b>Nos presentamos y medimos.</b> Conoces a quienes van a diseñar, fabricar e instalar tu carpintería. Mientras, nos muestras el espacio y tomamos las medidas reales para que todo quede exacto en la instalación.</div></li>
+              <li><span>2</span><div><b>Te escuchamos.</b> Te preguntamos tus preferencias para saber qué no puede faltar y qué es lo más importante para ti en el diseño.</div></li>
+              <li><span>3</span><div><b>Te recomendamos.</b> Con esa información te damos recomendaciones profesionales para tu mueble.</div></li>
             </ol>
             <a class="btn pri" href="#" data-wa="foto" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.7.5-.1 1.5-.6 1.7-1.2s.2-1.1.1-1.2-.2-.2-.5-.3z"/></svg>Agendar mi visita</a>
           </div>
@@ -403,9 +411,9 @@ textarea{width:100%;min-height:84px;resize:vertical;background:var(--blanco);bor
             <dl>
               <div><dt>WhatsApp</dt><dd class="num">+52 222 738 2691</dd></div>
               <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/armadillo.proyecto/" target="_blank" rel="noopener">@armadillo.proyecto</a></dd></div>
-              <div><dt>Zonas</dt><dd>Puebla, Tlaxcala, Atlixco y Cholula · <a href="#" data-wa="zona" target="_blank" rel="noopener">consulta la tuya</a></dd></div>
               <div><dt>Planta</dt><dd>Av. 21 Poniente 3505, Puebla</dd></div>
             </dl>
+            <div class="zonas"><small>Zonas donde trabajamos</small><p>Puebla, Tlaxcala, Atlixco y Cholula</p><a href="#" data-wa="zona" target="_blank" rel="noopener">Consulta disponibilidad en tu zona por mensaje</a></div>
             <a class="btn sec chico" href="#" data-wa="dudas" target="_blank" rel="noopener">Tengo una duda</a>
           </aside>
         </div>
