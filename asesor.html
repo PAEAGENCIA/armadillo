@@ -190,7 +190,7 @@ function norm(r){
     inversion: r["Inversión"] || "", tiempo: r["Tiempo"] || "", zona: r["Zona"] || "", apartada: r["Estado"] === "Visita apartada",
     visitaDia: r["Visita día"] || "", visitaHora: r["Visita horario"] || "", ubic: r["Ubicación visita"] || "",
     seg: r["Seguimiento"] || "Nuevo", resp: r["Responsable"] || "", primer: aMs(r["Primer contacto"]), ultimo: aMs(r["Último contacto"]),
-    proximo: aMs(r["Próximo contacto"]), intentos: Number(r["Intentos"]) || 0, motivo: r["Motivo perdido"] || "", monto: Number(r["Monto cerrado"]) || 0, costo: Number(r["Costo visita"]) || COSTO_VISITA,
+    proximo: aMs(r["Próximo contacto"]), intentos: Number(r["Intentos"]) || 0, motivo: r["Motivo perdido"] || "", monto: Number(r["Monto cerrado"]) || 0, costo: r["Costo visita"] === "" || r["Costo visita"] == null ? COSTO_VISITA : Number(r["Costo visita"]),
     hist: String(r["Historial"] || "").split("\n").filter(Boolean).reverse(),
     notas: String(r["Notas"] || "").split("\n").filter(Boolean).reverse(),
     shFecha: aMs(r["Showroom fecha"]), shHora: String(r["Showroom horario"] || ""), shMotivo: r["Showroom motivo"] || "", shHecho: r["Showroom realizado"] === "Sí" };
@@ -292,7 +292,8 @@ function msj(){
   const quien = yo === "Daniel" ? "el Ing. Daniel García" : yo && yo !== AGENDADOR ? "el " + yo : "";
   const yoTxt = `Hola ${nombre1(L.nombre)}, ${quien ? "soy " + quien + " de" : "te escribo de"} Armadillo Diseño.`;
   switch(L.seg){
-    case "Visita agendada": return `Hola ${nombre1(L.nombre)}, ${quien ? "soy " + quien + " de Armadillo Diseño. " : "gracias por tu tiempo. "}Te dejo los datos de tu visita técnica: ${L.visitaDia || "fecha por confirmar"}${L.visitaHora ? ", " + L.visitaHora : ""}, con el Ing. Daniel García y el Arq. Omar. La visita tiene un costo de ${pesos(L.costo)}, que se abona completo a tu proyecto, e incluye el render de tu cocina. Si no avanzamos, el render es tuyo. Puedes pagarla por transferencia o con tarjeta${PAGO ? ":\n" + PAGO + "\n\n" : ". "}En cuanto se refleje el pago tu visita queda confirmada. Y para llegar sin problema, ¿me mandas tu ubicación por aquí?`;
+    case "Visita agendada": if(!L.costo) return `Hola ${nombre1(L.nombre)}, ${quien ? "soy " + quien + " de Armadillo Diseño. " : ""}Te dejo los datos de la medición de tu mueble: ${L.visitaDia || "fecha por confirmar"}${L.visitaHora ? ", " + L.visitaHora : ""}, con el Ing. Daniel García y el Arq. Omar. Vamos a tomar las medidas reales para ajustarlo a tu espacio. ¿Me mandas tu ubicación por aquí para llegar sin problema?`;
+      return `Hola ${nombre1(L.nombre)}, ${quien ? "soy " + quien + " de Armadillo Diseño. " : "gracias por tu tiempo. "}Te dejo los datos de tu visita técnica: ${L.visitaDia || "fecha por confirmar"}${L.visitaHora ? ", " + L.visitaHora : ""}, con el Ing. Daniel García y el Arq. Omar. La visita tiene un costo de ${pesos(L.costo)}, que se abona completo a tu proyecto, e incluye el render de tu cocina. Si no avanzamos, el render es tuyo. Puedes pagarla por transferencia o con tarjeta${PAGO ? ":\n" + PAGO + "\n\n" : ". "}En cuanto se refleje el pago tu visita queda confirmada. Y para llegar sin problema, ¿me mandas tu ubicación por aquí?`;
     case "Visita pagada": return `${yoTxt} Ya quedó registrado tu pago, gracias. Nos vemos en tu visita${L.visitaDia ? " el " + L.visitaDia : ""}. Si tienes fotos de tu cocina actual o planos, mándamelos y llego con ideas.`;
     case "Visita realizada": return `${yoTxt} Gracias por recibirnos. Ya estamos trabajando en el render de tu cocina. ¿Hay algo que se te haya ocurrido después de la visita y quieras que tomemos en cuenta?`;
     case "Propuesta enviada": return `${yoTxt} ¿Qué te pareció el render de tu cocina? Si hay algo que quieras ajustar, lo platicamos y lo dejamos como te imaginas.`;
@@ -315,7 +316,7 @@ function msjCita(){
     `Ubicación: ${L.ubic || "pendiente (pedírsela al cliente)"}`, `Zona: ${L.zona || "sin dato"}`,
     `Cocina: ${[L.etapaCasa, L.forma, L.acabado].filter(Boolean).join(" · ") || "sin dato"}`,
     `Inversión: ${L.inversion || "sin dato"} · Para cuándo: ${L.tiempo || "sin dato"}`,
-    `Pago de la visita (${pesos(L.costo)}): ${L.seg === "Visita pagada" ? "PAGADO" : "PENDIENTE"}`,
+    L.costo ? `Pago de la visita (${pesos(L.costo)}): ${L.seg === "Visita pagada" ? "PAGADO" : "PENDIENTE"}` : "Medición sin costo (ya apartó con anticipo)",
     "Van: Ing. Daniel García y Arq. Omar", "", `WhatsApp del cliente: https://wa.me/52${L.tel}`, `Ficha: ${location.href}`].join("\n");
 }
 /* Primer mensaje de Daniel Romo, para copiarlo desde la ficha. */
@@ -382,7 +383,7 @@ function pintar(){
 
   if(panel === "agendo") h += `<section class="card panel"><p>¿Qué día es la visita? <span style="font-weight:400;color:var(--text2);font-size:14px">Lunes a sábado, de 7 am a 9 pm (lo normal es de 10 a 5). Domingo solo en casos especiales. Duran 1 hora y van dos personas.</span></p><input type="date" id="v-fecha" min="${iso(new Date())}">
     <div class="opciones" role="group" aria-label="Horario">${HORARIOS.map((x, i) => verHora(HORARIOS, i, horario) ? `<button data-hora="${x}" aria-pressed="${horario === x}">${x}</button>` : "").join("")}${botonMas()}</div>
-    <p>Costo de la visita</p><input type="number" inputmode="numeric" id="v-costo" value="${L.costo}" min="0" step="50" aria-label="Costo de la visita en pesos">
+    <p>Costo de la visita <span style="font-weight:400;color:var(--text2);font-size:14px">(pon 0 si es la medición de un centro de entretenimiento ya apartado)</span></p><input type="number" inputmode="numeric" id="v-costo" value="${L.costo}" min="0" step="50" aria-label="Costo de la visita en pesos">
     <p style="font-weight:400;color:var(--text2);font-size:14px">Van el Ing. Daniel García y el Arq. Omar.</p>
     <div class="fila-b"><button class="btn sec" data-cerrar>Cancelar</button><button class="btn" id="g-agendo">Guardar visita</button></div></section>`;
   if(panel === "gano") h += `<section class="card panel"><p>¿En cuánto cerró la cocina?</p><input type="number" inputmode="numeric" id="v-monto" placeholder="Monto en pesos">

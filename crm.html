@@ -139,6 +139,22 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .tile .num{font-size:30px;font-weight:700;letter-spacing:-.03em;margin-top:6px;line-height:1.05}
 .tile .sub{font-size:12.5px;color:var(--text2);margin-top:4px}
 .tiles.seis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpis{display:grid;grid-template-columns:1.35fr repeat(3,minmax(0,1fr));gap:12px}
+.kpi{background:var(--card);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi .et{font-size:13px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.kpi .et svg{width:16px;height:16px;color:var(--accent);flex:none}
+.kpi .num{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:12.5px;color:var(--text2);line-height:1.35}
+.kpi.dinero{background:linear-gradient(135deg,color-mix(in srgb,var(--green) 16%,var(--card)),var(--card))}
+.kpi.dinero .num{font-size:40px;color:color-mix(in srgb,var(--green) 70%,var(--text))}
+.kpi.dinero .et svg{color:var(--green)}
+.kpi.alerta{background:color-mix(in srgb,var(--orange) 12%,var(--card))}.kpi.alerta .num{color:color-mix(in srgb,var(--orange) 85%,var(--text))}
+.confirmar{display:grid;gap:8px}
+.conf-fila{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);flex-wrap:wrap}
+.conf-info{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;display:grid;gap:2px;min-width:0;flex:1 1 220px;cursor:pointer}
+.conf-info b{font-size:15px}.conf-info span{font-size:13px;color:var(--text2)}
+.conf-btns{display:flex;gap:8px;flex-wrap:wrap}
+.enlace{background:none;border:0;padding:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}
 
 .segmentado{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
 .segmentado button{height:30px;padding:0 14px;border-radius:7px;font-size:13.5px;font-weight:500;color:var(--text)}
@@ -276,7 +292,8 @@ details.hist .notas p{font-size:13px;color:var(--text2)}
   .tabbar button svg{width:25px;height:25px}
   .tabbar button[aria-current="page"]{color:var(--accent)}
   .tabbar .badge{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;font-size:11px}
-  .tiles,.tiles.seis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiles,.tiles.seis,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi.dinero{grid-column:1/-1}.kpi.solo-pc{display:none}.kpi .num{font-size:28px}.kpi.dinero .num{font-size:34px}
   .tiles .tile.ocultable{display:none}
   .rejilla{grid-template-columns:1fr}
   .barra-fila{grid-template-columns:minmax(0,1fr) 44px 40px;grid-template-areas:"nom nom nom" "barra v p";gap:4px 10px;padding:9px 0}
@@ -353,8 +370,6 @@ details.hist .notas p{font-size:13px;color:var(--text2)}
 .dia-cab b{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .dia.hoy .dia-cab b{background:var(--red);color:#fff;border-radius:99px;min-width:30px;height:30px;display:inline-grid;place-items:center;font-size:16px;padding:0 6px}
 .dia.pasado{opacity:.62}
-.dia.domingo{background:color-mix(in srgb,var(--text) 9%,var(--card));box-shadow:none}
-.dia.domingo .dia-cab small,.dia.domingo .dia-cab b{color:var(--text3)}
 .dia .libre{font-size:12.5px;color:var(--text3);padding:2px 4px}
 .evt{display:block;width:100%;text-align:left;border-radius:10px;padding:7px 9px 7px 10px;border-left:3px solid var(--tec);background:var(--tec-tint);font-size:13px;line-height:1.3}
 .evt.showroom{border-left-color:var(--sh);background:var(--sh-tint)}
@@ -494,7 +509,7 @@ const EQUIPO = ["Daniel", "Arq. Eric", "Arq. Omar"];
 /* Alta manual: mismas etiquetas que la página, para que todo se lea igual en el CRM. */
 const ALTA = {
   interes: ["Cocina", "Clóset", "Centro de entretenimiento", "Recibidor", "Mueble de baño", "Otro"],
-  origen: ["WhatsApp directo", "Llamada", "Recomendación", "Instagram", "Facebook", "Anuncio de Meta", "Showroom", "Otro"],
+  origen: ["WhatsApp directo", "Llamada", "Recomendación", "Instagram", "Facebook", "Anuncio de Meta", "Catálogo de centros", "Showroom", "Otro"],
   zona: ["Angelópolis, Lomas o La Vista", "Cholula o San Andrés", "La Paz, Zavaleta o Huexotitla", "Atlixco", "Cuautlancingo o zona norte", "Tlaxcala", "Otra zona o municipio de Puebla", "Vivo fuera de Puebla y Tlaxcala"],
   etapa: ["Casa nueva", "Quiero renovarla", "Estoy en obra", "Estoy viendo ideas"],
   inversion: ["Más de $400,000", "$250,000 a $400,000", "$200,000 a $250,000", "Menos de $200,000", "Aún no lo sé, pero puedo invertir desde $200,000"],
@@ -513,9 +528,9 @@ const HORARIOS_VISITA = HORAS_CITA.map(txtVisita);                              
 const HORAS_SHOWROOM = HORAS_CITA.map(h => String(h).padStart(2, "0") + ":00");             /* showroom y planta */
 const MOTIVOS_SHOWROOM = ["Recorrido por showroom y planta", "Presentar render y propuesta", "Entrega de proyecto", "Otro"];
 const COSTO_VISITA = 1500;                                                                  /* costo normal de la visita técnica; se puede cambiar en cada prospecto */
-const costoDe = l => l.costo || COSTO_VISITA;
+const costoDe = l => (l.costo === null || l.costo === undefined) ? COSTO_VISITA : l.costo;   /* 0 = medición sin costo (centros de entretenimiento ya apartados con anticipo) */
 const pesos = n => "$" + Number(n || 0).toLocaleString("es-MX");
-const ET_TXT = e => e === "Perdido" ? "Lead no calificado" : e;                             /* "Perdido" se guarda igual en la hoja; solo cambia cómo se ve */
+const ET_TXT = e => e === "Perdido" ? "No califica" : e;                             /* "Perdido" se guarda igual en la hoja; solo cambia cómo se ve */
 const PERSONAS_HIST = ["Daniel Romo", "Daniel", "Arq. Eric", "Arq. Omar", "Equipo", "Asistente"];      /* quienes pueden aparecer como autor en el historial */
 /* ======================================= */
 
@@ -550,6 +565,7 @@ let periodo = store.get("ad_crm_periodo") || "7";
 let embudoAnuncio = "todos";
 let filtro = "todos", busqueda = "", etapaFiltro = "";
 let fichaFolio = null, ultimaSync = 0, cargando = false;
+let confMas = false;   /* lista completa de visitas por confirmar */
 let pidiendo = null;   /* "perdido" o { resp } mientras se elige un motivo en la ficha */
 let semana = 0, actFiltro = "todo", actMas = false;                               /* Agenda: semana visible (0 = esta) y filtro de actividad */
 let editVisita = false, editShow = false, horaSel = "", motivoSel = "", verTodaAct = false, masHoras = false, okDomingo = "";   /* formularios de la ficha */
@@ -594,7 +610,7 @@ function normLead(l){
     acabado: l["Acabados"] || "", inversion: l["Inversión"] || "", tiempo: l["Tiempo"] || "", zona: l["Zona"] || "",
     visitaDia: l["Visita día"] || "", visitaHora: l["Visita horario"] || "", visitaFecha: aFecha(l["Visita fecha"]),
     escribio: l["Escribió por WhatsApp"] === "Sí", pago: l["Abrió pago"] === "Sí", rango, rangoMedio: rango.length === 2 ? (rango[0] + rango[1]) / 2 : 0,
-    campana: l["Campaña"] || "", anuncio: l["Anuncio"] || "", monto: Number(l["Monto cerrado"]) || 0, costo: Number(l["Costo visita"]) || 0,
+    campana: l["Campaña"] || "", anuncio: l["Anuncio"] || "", monto: Number(l["Monto cerrado"]) || 0, costo: l["Costo visita"] === "" || l["Costo visita"] == null ? null : Number(l["Costo visita"]),
     notas: String(l["Notas"] || ""), historial: String(l["Historial"] || ""),
     seguimiento: ETAPAS.includes(l["Seguimiento"]) ? l["Seguimiento"] : "Nuevo",
     ultimoContacto: aFecha(l["Último contacto"])?.getTime() || 0, proximo: aFecha(l["Próximo contacto"]),
@@ -716,10 +732,12 @@ function aplicarLocal(l, c){
 /* ---------- Navegación ---------- */
 function ir(v){ vista = v; store.set("ad_crm_vista", v); render(); window.scrollTo(0,0); }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-ir],[data-accion],[data-lead],[data-filtro],[data-periodo],[data-etapa-filtro],[data-embudo],[data-semana],[data-act-filtro]");
+  const b = e.target.closest("[data-hecha],[data-ir],[data-accion],[data-lead],[data-filtro],[data-periodo],[data-etapa-filtro],[data-embudo],[data-semana],[data-act-filtro]");
   if(!b) return;
   if(b.dataset.semana !== undefined){ semana = b.dataset.semana === "0" ? 0 : semana + Number(b.dataset.semana); render(); return; }
+  if(b.dataset.hecha){ guardar(b.dataset.hecha, { seguimiento: "Visita realizada", nota: "Visita confirmada como hecha" }, "Visita confirmada. Ya cuenta en lo recabado."); return; }
   if(b.dataset.actFiltro){ actFiltro = b.dataset.actFiltro; actMas = false; render(); return; }
+  if(b.dataset.accion === "conf-mas"){ confMas = !confMas; render(); return; }
   if(b.dataset.accion === "act-mas"){ actMas = !actMas; render(); return; }
   if(b.dataset.accion === "link-equipo"){ const u = datos.equipoUrl; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Link copiado. Mándaselo a Daniel y a Omar."), () => prompt("Copia el link del equipo:", u)); return; }
   if(b.dataset.ir) ir(b.dataset.ir);
@@ -899,14 +917,17 @@ function horaCorta(t){
 }
 const diaLargo = d => d.toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"long" });
 const ETAPAS_CON_VISITA = ["Visita agendada", "Visita pagada", "Visita realizada", "Propuesta enviada", "Ganado"];
+/* La visita cuenta como hecha (y su costo como recabado) solo cuando alguien confirma, a partir del día siguiente, que sí se hizo. */
+const visitaHecha = l => ["Visita realizada", "Propuesta enviada", "Ganado"].includes(l.seguimiento);
+const porConfirmar = () => eventosAgenda().filter(x => x.tipo === "tecnica" && x.est[1] === "pend");
 /* Visitas técnicas y al showroom de todos los prospectos (sin los perdidos). */
 function eventosAgenda(){
   const ev = [];
   datos.leads.forEach(l => {
     if(l.seguimiento === "Perdido") return;
     if(l.visitaFecha && (apartoVisita(l) || ETAPAS_CON_VISITA.includes(l.seguimiento))){
-      const est = l.seguimiento === "Visita pagada" ? ["Pagada", "ok"] : l.seguimiento === "Visita agendada" ? ["Por cobrar", "pend"]
-        : (l.seguimiento === "Nuevo" || l.seguimiento === "Contactado") ? ["Por confirmar", "conf"] : ["Realizada", "hecha"];
+      const paso = l.visitaFecha.getTime() < hoyInicio().getTime();   /* la confirmación es a partir del día siguiente */
+      const est = !paso ? ["Agendada", "ok"] : visitaHecha(l) ? ["Realizada", "hecha"] : ["¿Se hizo?", "pend"];
       ev.push({ tipo: "tecnica", l, dia: l.visitaFecha, hora: horaCorta(l.visitaHora), min: minutos(l.visitaHora), est });
     }
     if(l.showroomFecha) ev.push({ tipo: "showroom", l, dia: l.showroomFecha, hora: horaCorta(l.showroomHora), min: minutos(l.showroomHora),
@@ -926,7 +947,7 @@ function clasificar(partes, todo){
   if(sh) return { tipo: "showroom", txt: sh.replace(/^Showroom agendado: /, "Agendó visita al showroom · ").replace(/^Showroom cancelado$/, "Canceló la visita al showroom") };
   if(vino) return { tipo: "showroom", txt: "Vino al showroom" };
   if(seg === "Ganado") return { tipo: "cierre", txt: "Cerró su cocina" + (monto ? " · " + monto.replace("Monto cerrado: ", "") : "") };
-  if(seg === "Perdido") return { tipo: "perdido", txt: "Lead no calificado" + (motivo ? " · " + motivo.replace("Motivo: ", "") : "") };
+  if(seg === "Perdido") return { tipo: "perdido", txt: "No califica" + (motivo ? " · " + motivo.replace("Motivo: ", "") : "") };
   if(monto) return { tipo: "cierre", txt: monto };
   if(seg === "Visita pagada" || has(/^Pagó la visita/)) return { tipo: "visita", txt: "Pagó la visita técnica" };
   if(seg === "Visita realizada") return { tipo: "visita", txt: "Visita técnica realizada" };
@@ -977,26 +998,37 @@ function vistaAgenda(){
   const ev = eventosAgenda(), enSemana = ev.filter(x => x.dia >= ini && x.dia < fin);
   const tec = enSemana.filter(x => x.tipo === "tecnica"), sh = enSemana.filter(x => x.tipo === "showroom");
   const fmtD = d => d.toLocaleDateString("es-MX", { day:"numeric", month:"short" }).replace(".", "");
-  const domingo = new Date(ini.getTime() + 6 * DIA);
+  const sabado = new Date(ini.getTime() + 5 * DIA);
+  const mesIni = new Date(hoyInicio().getFullYear(), hoyInicio().getMonth(), 1).getTime();
+  const tecMes = ev.filter(x => x.tipo === "tecnica" && x.dia.getTime() >= mesIni && x.dia.getTime() < hoy);
+  const hechasMes = tecMes.filter(x => x.est[1] === "hecha"), recabado = hechasMes.reduce((a, x) => a + costoDe(x.l), 0);
+  const pend = porConfirmar(), proximas = ev.filter(x => x.tipo === "tecnica" && x.dia.getTime() >= hoy && x.est[1] !== "hecha");
+  const mesTxt = hoyInicio().toLocaleDateString("es-MX", { month:"long" });
   let h = encabezado("Agenda", "Visitas técnicas, visitas al showroom y lo importante de cada prospecto");
-  h += `<div class="tiles">
-    <div class="tile"><div class="et">${I.cal}Visitas técnicas</div><div class="num">${tec.length}</div><div class="sub">${tec.filter(x => x.est[1] === "ok").length} pagadas · ${tec.filter(x => x.est[1] === "pend" || x.est[1] === "conf").length} por cobrar o confirmar</div></div>
-    <div class="tile"><div class="et">${IC_ACT.showroom}Showroom</div><div class="num">${sh.length}</div><div class="sub">${sh.filter(x => x.est[1] === "hecha").length} ya vinieron</div></div>
-    <div class="tile ocultable"><div class="et">${I.ok}Hoy</div><div class="num">${ev.filter(x => x.dia.getTime() === hoy).length}</div><div class="sub">citas en la agenda</div></div>
+  h += `<div class="kpis">
+    <div class="kpi dinero"><span class="et">${I.pesos}Recabado en visitas · ${mesTxt}</span><b class="num">${pesos(recabado)}</b><span class="sub">${hechasMes.length} ${hechasMes.length === 1 ? "visita confirmada" : "visitas confirmadas"}. Solo cuenta las que ya se confirmaron hechas</span></div>
+    <div class="kpi"><span class="et">${I.cal}Visitas técnicas esta semana</span><b class="num">${tec.length}</b><span class="sub">${tec.filter(x => x.est[1] === "hecha").length} hechas · ${tec.filter(x => x.est[1] === "ok").length} por venir</span></div>
+    <div class="kpi solo-pc"><span class="et">${I.ok}Próximas visitas</span><b class="num">${proximas.length}</b><span class="sub">${proximas.length ? "La siguiente: " + proximas[0].dia.toLocaleDateString("es-MX", { weekday:"short", day:"numeric" }).replace(".", "") + ", " + proximas[0].hora : "Sin visitas agendadas"}</span></div>
+    <div class="kpi ${pend.length ? "alerta" : ""}"><span class="et">${I.persona}Por confirmar</span><b class="num">${pend.length}</b><span class="sub">${pend.length ? "Visitas que ya pasaron. Confirma si se hicieron" : "Todas las visitas pasadas están confirmadas"}</span></div>
   </div>`;
-  h += `<div class="semana-nav"><span class="rango">${semana === 0 ? "Esta semana" : semana === 1 ? "La próxima semana" : semana === -1 ? "La semana pasada" : "Semana"} · ${fmtD(ini)} al ${fmtD(domingo)}</span>
+  if(pend.length) h += `<div class="grupo-titulo"><b>¿Se hizo la visita?</b><span>Confírmalo al día siguiente. Al tocar "Sí se hizo", su costo se suma a lo recabado</span></div>
+    <div class="lista confirmar">${pend.slice().reverse().slice(0, confMas ? 200 : 3).map(x => `<div class="conf-fila"><button class="conf-info" data-lead="${esc(x.l.folio)}"><b>${esc(x.l.nombre)}</b><span>${x.dia.toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"short" }).replace(".", "")} · ${esc(x.hora)} · ${costoDe(x.l) ? pesos(costoDe(x.l)) : "sin costo"}</span></button>
+      <div class="conf-btns"><button class="btn chico" data-hecha="${esc(x.l.folio)}">Sí se hizo</button><button class="btn chico sec" data-lead="${esc(x.l.folio)}">No, reagendar</button></div></div>`).join("")}${pend.length > 3 ? `<button class="ver-todo" data-accion="conf-mas">${confMas ? "Ver menos" : `Ver las ${pend.length} por confirmar`}</button>` : ""}</div>`;
+  h += `<div class="semana-nav"><span class="rango">${semana === 0 ? "Esta semana" : semana === 1 ? "La próxima semana" : semana === -1 ? "La semana pasada" : "Semana"} · ${fmtD(ini)} al ${fmtD(sabado)}</span>
     <button class="flecha" data-semana="-1" aria-label="Semana anterior">‹</button>${semana ? `<button class="btn chico sec" data-semana="0">Hoy</button>` : ""}<button class="flecha" data-semana="1" aria-label="Semana siguiente">›</button></div>
     <div class="leyenda"><span><i style="background:var(--tec)"></i>Visita técnica</span><span><i style="background:var(--sh)"></i>Showroom</span></div>`;
   const dias = [];
-  for(let i = 0; i < 7; i++){
+  for(let i = 0; i < 6; i++){
     const d = new Date(ini.getTime() + i * DIA), lista = enSemana.filter(x => x.dia.getTime() === d.getTime());
-    /* Lunes a sábado siempre; el domingo aparece más oscuro y solo muestra citas si hubo un caso especial. */
-    dias.push(`<div class="dia${i === 6 ? " domingo" : ""}${d.getTime() === hoy ? " hoy" : d.getTime() < hoy ? " pasado" : ""}"><div class="dia-cab"><small>${d.toLocaleDateString("es-MX", { weekday:"short" }).replace(".", "")}</small><b>${d.getDate()}</b></div>
+    /* Lunes a sábado. El domingo no se muestra; si hubo un caso especial, aparece como aviso debajo. */
+    dias.push(`<div class="dia${d.getTime() === hoy ? " hoy" : d.getTime() < hoy ? " pasado" : ""}"><div class="dia-cab"><small>${d.toLocaleDateString("es-MX", { weekday:"short" }).replace(".", "")}</small><b>${d.getDate()}</b></div>
       <div class="evts">${lista.length ? lista.map(x => `<button class="evt ${x.tipo}" data-lead="${esc(x.l.folio)}"><span class="h">${esc(x.hora)} · ${x.tipo === "tecnica" ? "Visita técnica" : x.motivo === "Entrega de proyecto" ? "Entrega" : "Showroom"}</span>
         <span class="n">${esc(x.l.nombre)}</span>${x.tipo === "tecnica" ? `<span class="t2" style="display:block;font-size:12px;color:var(--text2)">${esc(x.l.ubic || x.l.zona || "")}</span>` : x.motivo ? `<span style="display:block;font-size:12px;color:var(--text2)">${esc(x.motivo)}</span>` : ""}
-        <span class="e ${x.est[1]}">${x.est[0]}</span></button>`).join("") : `<span class="libre">${i === 6 ? "Descanso" : "Sin citas"}</span>`}</div></div>`);
+        <span class="e ${x.est[1]}">${x.est[0]}</span></button>`).join("") : `<span class="libre">Sin citas</span>`}</div></div>`);
   }
   h += `<div class="semana" style="--dias:${dias.length}">${dias.join("")}</div>`;
+  { const dom = enSemana.filter(x => x.dia.getDay() === 0);
+  if(dom.length) h += `<p class="nota-caja" style="margin-top:10px">Domingo (caso especial): ${dom.map(x => `<button class="enlace" data-lead="${esc(x.l.folio)}">${esc(x.hora)} · ${esc(x.l.nombre)}</button>`).join(", ")}</p>`; }
   const de = dispEstado[semana];
   h += `<div class="grupo-titulo"><b>Showroom y taller</b><span>Las horas que marcan Daniel y Omar en su link. Romo agenda el showroom en las horas verdes</span></div>
     <div class="caja disp-caja">${de === true ? dTabla(dispCRM, dSemana(semana)) : de === "accion" ? `<p class="nota-caja">Falta actualizar el Apps Script para ver las horas del equipo.</p>` : de && de !== "cargando" ? `<p class="nota-caja">No se pudieron cargar las horas del equipo.</p>` : `<p class="nota-caja">Cargando…</p>`}
@@ -1033,7 +1065,7 @@ const FILTROS = [
   ["alta", "Prioridad alta", l => l.prioridad === "Alta"],
   ["proceso", "En proceso", l => ["Contactado","Visita agendada","Visita pagada","Visita realizada","Propuesta enviada"].includes(l.seguimiento)],
   ["ganados", "Ganados", l => l.seguimiento === "Ganado"],
-  ["perdidos", "No calificados", l => l.seguimiento === "Perdido"]
+  ["perdidos", "No califica", l => l.seguimiento === "Perdido"]
 ];
 function vistaLeads(){
   const q = busqueda.trim().toLowerCase();
@@ -1210,7 +1242,7 @@ function msjAgendas(){
     l.push("", `*${dia.charAt(0).toUpperCase() + dia.slice(1)}*`);
     if(!del.length){ l.push("Sin citas"); continue; }
     del.forEach(x => {
-      if(x.tipo === "tecnica") l.push(`- ${x.hora} · Visita técnica · ${x.l.nombre}`, `  ${x.l.ubic || x.l.zona || "ubicación pendiente"} · ${x.est[0].toLowerCase()} (${pesos(costoDe(x.l))})`);
+      if(x.tipo === "tecnica") l.push(`- ${x.hora} · Visita técnica · ${x.l.nombre}`, `  ${x.l.ubic || x.l.zona || "ubicación pendiente"} · ${costoDe(x.l) ? "visita de " + pesos(costoDe(x.l)) : "medición sin costo"}${x.est[1] === "hecha" ? " · realizada" : ""}`);
       else l.push(`- ${x.hora} · ${x.motivo === "Entrega de proyecto" ? "Entrega de proyecto" : "Showroom"} · ${x.l.nombre}`, `  ${x.motivo && x.motivo !== "Entrega de proyecto" ? x.motivo : "Av. Rosendo Márquez 17A"}${x.est[1] === "hecha" ? " · ya vino" : ""}`);
     });
   }
@@ -1245,7 +1277,7 @@ function vistaEquipo(){
   const perdidos = datos.leads.filter(l => l.seguimiento === "Perdido");
   const mot = MOTIVOS_PERDIDO.map(m => [m, perdidos.filter(l => l.motivo === m).length]).concat([["Sin motivo", perdidos.filter(l => !l.motivo).length]]).filter(x => x[1]);
   const maxM = Math.max(1, ...mot.map(x => x[1]));
-  h += `<div class="grupo-titulo"><b>Por qué no califican</b><span>${perdidos.length} leads no calificados</span></div><div class="tarjeta">${mot.length ? `<div class="desglose">${mot.map(([m, n]) =>
+  h += `<div class="grupo-titulo"><b>Por qué no califican</b><span>${perdidos.length} ${perdidos.length === 1 ? "lead no califica" : "leads no califican"}</span></div><div class="tarjeta">${mot.length ? `<div class="desglose">${mot.map(([m, n]) =>
     `<div class="barra-fila"><span class="nom">${m}</span><span class="barra"><i style="width:${n / maxM * 100}%"></i></span><span class="v">${n}</span></div>`).join("")}</div>` : `<p class="ayuda">Todavía no hay leads no calificados.</p>`}</div>`;
   return h;
 }
@@ -1376,12 +1408,12 @@ function msjDiagnostico(l){
 function siguientePaso(l){
   const s = l.seguimiento;
   if(s === "Perdido" || s === "Ganado") return null;
-  if(s === "Visita agendada") return { txt: `Cobrar la visita (${pesos(costoDe(l))}) y pedir la ubicación`, vence: l.visitaFecha ? l.visitaFecha.getTime() - DIA + 18 * 36e5 : 0 };
+  if(s === "Visita agendada") return { txt: costoDe(l) ? `Cobrar la visita (${pesos(costoDe(l))}) y pedir la ubicación` : "Confirmar ubicación y hora de la medición", vence: l.visitaFecha ? l.visitaFecha.getTime() - DIA + 18 * 36e5 : 0 };
   if(s === "Visita pagada") return { txt: "Hacer la visita técnica", vence: l.visitaFecha ? l.visitaFecha.getTime() + 18 * 36e5 : 0 };
   if(s === "Visita realizada") return { txt: "Presentar render y propuesta en showroom (7 a 10 días)", vence: l.proximo ? l.proximo.getTime() + 18 * 36e5 : 0 };
   if(s === "Propuesta enviada") return { txt: "Seguimiento de la propuesta y pedir decisión", vence: l.proximo ? l.proximo.getTime() + 18 * 36e5 : 0 };
   if(!l.primerContacto && !l.ultimoContacto) return { txt: l.escribio ? "Mandar su diagnóstico (botón Diagnóstico) y preguntar sus dudas" : "Llamar o mandar el primer mensaje", vence: limiteSLA(l.fecha) };
-  if(l.intentos >= 5) return { txt: "Ya van 5 intentos: marcar como lead no calificado con su motivo", vence: 0 };
+  if(l.intentos >= 5) return { txt: "Ya van 5 intentos: marcar como No califica con su motivo", vence: 0 };
   return { txt: l.proximo ? `Seguimiento: intento ${Math.min(l.intentos + 1, 5)} de 5` : "Registrar qué pasó y poner fecha de próximo contacto", vence: l.proximo ? l.proximo.getTime() + 18 * 36e5 : 0 };
 }
 function cajaSiguiente(l){
@@ -1449,7 +1481,8 @@ function msjCliente(l){
   const n = primerNombre(l.nombre), yo = `Hola ${n}, soy Daniel Romo, de Armadillo Diseño.`;
   const cocina = l.forma ? " " + l.forma.toLowerCase().replace(/^cocina /, "") : "";
   switch(l.seguimiento){
-    case "Visita agendada": return `${yo} Te escribo para confirmar tu visita técnica${l.visitaDia ? " del " + l.visitaDia : ""}. La visita tiene un costo de ${pesos(costoDe(l))} que se abona completo a tu proyecto, y si no avanzamos el render es tuyo. Puedes pagarla por transferencia, en efectivo o con tarjeta. ¿Cómo te acomoda? Y para dejarla confirmada, ¿me mandas tu ubicación por aquí?`;
+    case "Visita agendada": if(!costoDe(l)) return `${yo} Te escribo para confirmar la medición de tu mueble${l.visitaDia ? " del " + l.visitaDia : ""}${l.visitaHora ? ", " + l.visitaHora : ""}. Van el Ing. Daniel García y el Arq. Omar a tomar las medidas reales para ajustarlo a tu espacio. ¿Me mandas tu ubicación por aquí para dejarla confirmada?`;
+      return `${yo} Te escribo para confirmar tu visita técnica${l.visitaDia ? " del " + l.visitaDia : ""}. La visita tiene un costo de ${pesos(costoDe(l))} que se abona completo a tu proyecto, y si no avanzamos el render es tuyo. Puedes pagarla por transferencia, en efectivo o con tarjeta. ¿Cómo te acomoda? Y para dejarla confirmada, ¿me mandas tu ubicación por aquí?`;
     case "Visita pagada": return `${yo} Ya quedó registrado tu pago, gracias. Nos vemos en tu visita${l.visitaDia ? " el " + l.visitaDia : ""}. Si tienes fotos de tu cocina actual o planos, mándamelos y llego con ideas.`;
     case "Visita realizada": return `${yo} Gracias por recibirnos. Ya estamos trabajando en el render de tu cocina. ¿Hay algo que se te haya ocurrido después de la visita y quieras que tomemos en cuenta?`;
     case "Propuesta enviada": return `${yo} ¿Qué te pareció el render de tu cocina? Si hay algo que quieras ajustar, lo platicamos y lo dejamos como te imaginas.`;
@@ -1486,7 +1519,7 @@ function msjCita(l){
     `Zona: ${l.zona || "sin dato"}`,
     `Cocina: ${[l.etapa, l.forma, l.tamano, l.acabado].filter(Boolean).join(" · ") || "sin dato"}`,
     `Inversión: ${l.inversion || "sin dato"} · Para cuándo: ${l.tiempo || "sin dato"}`,
-    `Pago de la visita (${pesos(costoDe(l))}): ${pagada ? "PAGADO" : "PENDIENTE"}`,
+    costoDe(l) ? `Pago de la visita (${pesos(costoDe(l))}): ${pagada ? "PAGADO" : "PENDIENTE"}` : "Medición sin costo (ya apartó con anticipo)",
     "Van: Ing. Daniel García y Arq. Omar", "",
     `WhatsApp del cliente: https://wa.me/52${l.tel}`,
     `Ficha: ${linkAsesor(l)}`].join("\n");
@@ -1517,14 +1550,14 @@ function pintarFicha(){
       <div class="linea-form"><input type="date" id="f-vfecha" value="${vf ? isoDia(vf) : ""}" min="${isoDia(new Date())}" aria-label="Día de la visita técnica"></div>
       <div class="horas" role="group" aria-label="Horario de la visita">${botonesHora(HORARIOS_VISITA, "vhora", horaSel)}</div>
       <div class="linea-form costo"><label for="f-costo">Costo de la visita</label><span class="pre">$</span><input type="number" inputmode="numeric" id="f-costo" value="${costoDe(l)}" min="0" step="50"></div>
-      <p class="nota-caja">Lunes a sábado, de 7 am a 9 pm (lo normal es de 10 a 5). Domingo solo en casos especiales. Duran 1 hora y van el Ing. Daniel García y el Arq. Omar.</p>
+      <p class="nota-caja">Lunes a sábado, de 7 am a 9 pm (lo normal es de 10 a 5). Domingo solo en casos especiales. Duran 1 hora y van el Ing. Daniel García y el Arq. Omar. Si es la medición de un centro de entretenimiento ya apartado, pon el costo en $0.</p>
       <div class="rapidos"><button class="btn chico" id="g-visita" style="color:#fff">Guardar visita</button>${tieneVisita ? `<button data-cancelar-form>Cancelar</button>` : ""}</div>`;
   if(tieneVisita){
     h += `<p class="seccion-t">Visita técnica</p><div class="caja"><div class="visita-caja">
       <span class="cal"><small>${vf ? vf.toLocaleDateString("es-MX",{weekday:"short"}).replace(".","") : "—"}</small><b>${vf ? vf.getDate() : "?"}</b></span>
       <span class="txt"><b>${esc(l.visitaDia || (vf ? diaLargo(vf) : "Sin fecha"))}</b><span>${esc(l.visitaHora || "")}${l.ubic ? " · " + esc(l.ubic) : ""}</span></span>
       ${l.seguimiento === "Nuevo" || l.seguimiento === "Contactado" ? `<button class="btn chico" id="confirmar-visita">Confirmar</button>` : ""}</div>
-      <div class="dato"><span>Van a la visita</span><b>Ing. Daniel García y Arq. Omar</b></div><div class="dato"><span>Costo de la visita</span><b>${pesos(costoDe(l))}${l.seguimiento === "Visita pagada" || ["Visita realizada","Propuesta enviada","Ganado"].includes(l.seguimiento) ? " · pagada" : ""}</b></div>
+      <div class="dato"><span>Van a la visita</span><b>Ing. Daniel García y Arq. Omar</b></div><div class="dato"><span>Costo de la visita</span><b>${costoDe(l) ? pesos(costoDe(l)) : "Sin costo (medición)"}${costoDe(l) && (l.seguimiento === "Visita pagada" || ["Visita realizada","Propuesta enviada","Ganado"].includes(l.seguimiento)) ? " · pagada" : ""}</b></div>
       ${editVisita ? formVisita : `<div class="rapidos">${l.seguimiento === "Visita agendada" || l.seguimiento === "Visita pagada" ? `<a class="btn chico" id="cita-grupo" href="https://wa.me/?text=${encodeURIComponent(msjCita(l))}" target="_blank" rel="noopener" style="color:#fff">${I.enviar}Mandar cita al grupo de marketing</a>` : ""}${activo(l) ? `<button id="cambiar-visita">Cambiar fecha</button>` : ""}</div>`}</div>`;
   } else if(activo(l)){
     h += `<p class="seccion-t">Visita técnica</p><div class="caja">${editVisita ? formVisita : `<div class="rapidos" style="padding-top:12px"><button id="cambiar-visita">Agendar visita técnica</button></div>`}</div>`;
@@ -1558,7 +1591,7 @@ function pintarFicha(){
     h += `<p class="seccion-t">Seguimiento · intento ${Math.min(l.intentos, 5)} de 5</p><div class="caja">
       <div class="tracker">${CADENCIA.map((d, i) => `<div class="${i < l.intentos ? "hecho" : i === l.intentos ? "sig" : ""}"><i>${i + 1}</i><span>Día ${d}${base ? "<br>" + fechaI(i) : ""}</span></div>`).join("")}</div>
       ${l.intentos >= 5
-        ? `<p class="nota-caja alerta">Ya van 5 intentos. Si no respondió, márcalo como <b>Lead no calificado</b> y elige el motivo.</p>`
+        ? `<p class="nota-caja alerta">Ya van 5 intentos. Si no respondió, márcalo como <b>No califica</b> y elige el motivo.</p>`
         : `<p class="nota-caja">Cada vez que tocas WhatsApp o Llamar se registra un intento (uno por día) y la fecha del siguiente se pone sola${l.proximo ? `: <b>${l.proximo.toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"short"})}</b>` : ""}.</p>`}</div>`;
   }
   h += `<p class="seccion-t">Próximo contacto</p><div class="caja">
@@ -1608,7 +1641,7 @@ function pintarFicha(){
     if(e === "Perdido"){ pidiendo = "perdido"; pintarFicha(); return; }
     guardar(l.folio, { seguimiento: e }, "Etapa: " + e);
   });
-  document.querySelectorAll("[data-motivo]").forEach(b => b.onclick = () => { pidiendo = null; guardar(l.folio, { seguimiento: "Perdido", motivo: b.dataset.motivo }, "Lead no calificado: " + b.dataset.motivo); });
+  document.querySelectorAll("[data-motivo]").forEach(b => b.onclick = () => { pidiendo = null; guardar(l.folio, { seguimiento: "Perdido", motivo: b.dataset.motivo }, "No califica: " + b.dataset.motivo); });
   document.querySelectorAll("[data-cancelar]").forEach(b => b.onclick = () => { pidiendo = null; pintarFicha(); });
   $("g-proximo").onclick = () => guardar(l.folio, { proximo: $("f-proximo").value }, $("f-proximo").value ? "Próximo contacto guardado" : "Próximo contacto quitado");
   document.querySelectorAll("[data-dias]").forEach(b => b.onclick = () => {

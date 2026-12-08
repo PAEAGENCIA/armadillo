@@ -177,7 +177,7 @@ const K = new URLSearchParams(location.search).get("k") || "";
 const DEMO = K === "demo", DIA = 864e5;
 let leads = [], ultima = 0, filtro = "";
 let altaAbierta = false;   /* formulario de nuevo prospecto */
-const ORIGENES = ["WhatsApp directo", "Llamada", "Recomendación", "Instagram", "Facebook", "Anuncio de Meta", "Showroom", "Otro"];
+const ORIGENES = ["WhatsApp directo", "Llamada", "Recomendación", "Instagram", "Facebook", "Anuncio de Meta", "Catálogo de centros", "Showroom", "Otro"];
 const INTERESES = ["Cocina", "Clóset", "Centro de entretenimiento", "Recibidor", "Mueble de baño", "Otro"];
 const ZONAS = ["Angelópolis, Lomas o La Vista", "Cholula o San Andrés", "La Paz, Zavaleta o Huexotitla", "Atlixco", "Cuautlancingo o zona norte", "Tlaxcala", "Otra zona o municipio de Puebla", "Vivo fuera de Puebla y Tlaxcala"];
 function toast(t){ let el = document.getElementById("toast"); if(!el){ el = document.createElement("div"); el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
