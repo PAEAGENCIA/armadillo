@@ -364,6 +364,37 @@ details.hist .notas p{font-size:13px;color:var(--text2)}
 .leyenda span{display:inline-flex;align-items:center;gap:6px}
 .leyenda i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .semana{display:grid;grid-template-columns:repeat(var(--dias,5),minmax(0,1fr));gap:8px}
+/* Indicadores por periodo */
+.kpi-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
+.kpi-cab b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em}.kpi-cab span{font-size:13px;color:var(--text2)}
+.kpi-rango{display:flex;gap:12px;flex-wrap:wrap;margin:-4px 0 12px;font-size:14px;color:var(--text2)}
+.kpi-rango input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--sep);border-radius:9px;padding:6px 10px;margin-left:6px}
+.kpis.cinco{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (min-width:901px) and (max-width:1240px){.kpis.cinco{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis.cinco .kpi.dinero{grid-column:span 1}}
+.kpi .barra-k{height:5px;border-radius:5px;background:var(--fill);overflow:hidden;margin:6px 0 2px}.kpi .barra-k i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.kpi .delta{font-size:12px;font-weight:600;margin-top:4px}.delta.sube{color:color-mix(in srgb,var(--green) 75%,var(--text))}.delta.baja{color:color-mix(in srgb,var(--red) 80%,var(--text))}.delta.igual{color:var(--text3)}
+.aviso-pend{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--orange) 12%,var(--card));font-size:14px;line-height:1.4}
+.aviso-pend svg{width:18px;height:18px;flex:none;color:color-mix(in srgb,var(--orange) 85%,var(--text));margin-top:1px}
+/* Calendario grande */
+.calendario.grande{position:fixed;inset:0;z-index:45;background:var(--bg);overflow:auto;padding:18px max(18px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
+.calendario.grande .semana-nav{margin-top:0;position:sticky;top:-18px;background:var(--bg);padding:14px 0 8px;z-index:2}
+.calendario.grande .dia{min-height:calc(100vh - 190px)}
+.calendario.grande .mes-dia{min-height:calc((100vh - 220px) / 6)}
+body.sin-scroll{overflow:hidden}
+.cal-btn-grande{margin-left:4px}
+/* Vista de mes */
+.mes-res{font-size:13px;color:var(--text2);margin:0 4px 8px}
+.mes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mes-cab{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.03em;padding:0 6px 2px}
+.mes-dia{background:var(--card);border-radius:12px;box-shadow:var(--shadow);min-height:112px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mes-dia.fuera{opacity:.4}.mes-dia.pasado{background:color-mix(in srgb,var(--card) 70%,var(--fill))}
+.mes-dia .num-dia{font-size:14px;font-weight:700;padding:2px 4px}
+.mes-dia.hoy .num-dia{background:var(--red);color:#fff;border-radius:99px;align-self:flex-start;min-width:24px;text-align:center}
+.mes-evt{display:flex;align-items:center;gap:5px;width:100%;text-align:left;border-radius:7px;padding:3px 6px;font-size:12px;line-height:1.25;background:var(--tec-tint);min-width:0}
+.mes-evt.showroom{background:var(--sh-tint)}
+.mes-evt i{width:7px;height:7px;border-radius:50%;flex:none;background:var(--green)}
+.mes-evt.conf i{background:var(--blue)}.mes-evt.pend i{background:var(--orange)}.mes-evt.hecha i{background:var(--text3)}
+.mes-evt b{font-weight:700;flex:none}.mes-evt .hc{display:none}.mes-evt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .dia{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:10px 8px 8px;min-height:150px;display:flex;flex-direction:column;gap:6px}
 .dia-cab{display:flex;align-items:baseline;gap:6px;padding:0 4px 4px}
 .dia-cab small{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.03em}
@@ -407,6 +438,11 @@ details.hist .notas p{font-size:13px;color:var(--text2)}
 .ver-todo{display:block;width:100%;color:var(--accent);font-size:14px;padding:10px 14px 12px;text-align:left;border-top:1px solid var(--sep)}
 @media (max-width:900px){
   .semana{grid-template-columns:1fr;gap:6px}
+  .kpis.cinco{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.cinco .kpi.dinero{grid-column:1/-1}
+  .mes{gap:3px}.mes-dia{min-height:74px;padding:4px;border-radius:9px}.mes-cab{padding:0 2px;font-size:10.5px}
+  .mes-evt{padding:2px 4px;font-size:11px;gap:3px}.mes-evt span,.mes-evt .hl{display:none}.mes-evt .hc{display:inline}
+  .calendario.grande .dia{min-height:0}
+  .cal-btn-grande{width:100%;margin:6px 0 0}
   .dia{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:flex-start;padding:10px}
   .dia-cab{width:64px;flex:none;flex-direction:column;gap:0;padding:2px 0 0 2px}
   .dia .evts{flex:1;min-width:0;display:grid;gap:6px}
@@ -567,7 +603,9 @@ let filtro = "todos", busqueda = "", etapaFiltro = "";
 let fichaFolio = null, ultimaSync = 0, cargando = false;
 let confMas = false;   /* lista completa de visitas por confirmar */
 let pidiendo = null;   /* "perdido" o { resp } mientras se elige un motivo en la ficha */
-let semana = 0, actFiltro = "todo", actMas = false;                               /* Agenda: semana visible (0 = esta) y filtro de actividad */
+let semana = 0, actFiltro = "todo", actMas = false;
+let calModo = store.get("ad_cal_modo") || "semana", calGrande = false, mesOff = 0;   /* Agenda: vista semana/mes y calendario a pantalla completa */
+let kpiPer = store.get("ad_kpi_per") || "7", kpiDesde = "", kpiHasta = "";      /* Agenda: periodo de los indicadores */                               /* Agenda: semana visible (0 = esta) y filtro de actividad */
 let editVisita = false, editShow = false, horaSel = "", motivoSel = "", verTodaAct = false, masHoras = false, okDomingo = "";   /* formularios de la ficha */
 
 /* ---------- Utilidades de fecha y formato ---------- */
@@ -732,9 +770,14 @@ function aplicarLocal(l, c){
 /* ---------- Navegación ---------- */
 function ir(v){ vista = v; store.set("ad_crm_vista", v); render(); window.scrollTo(0,0); }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-hecha],[data-pago],[data-quitar-pago],[data-ir],[data-accion],[data-lead],[data-filtro],[data-periodo],[data-etapa-filtro],[data-embudo],[data-semana],[data-act-filtro]");
+  const b = e.target.closest("[data-cal-modo],[data-cal-mover],[data-cal-grande],[data-kper],[data-hecha],[data-pago],[data-quitar-pago],[data-ir],[data-accion],[data-lead],[data-filtro],[data-periodo],[data-etapa-filtro],[data-embudo],[data-semana],[data-act-filtro]");
   if(!b) return;
   if(b.dataset.semana !== undefined){ semana = b.dataset.semana === "0" ? 0 : semana + Number(b.dataset.semana); render(); return; }
+  if(b.dataset.calModo){ calModo = b.dataset.calModo; store.set("ad_cal_modo", calModo); render(); return; }
+  if(b.dataset.calMover !== undefined){ const v = Number(b.dataset.calMover);
+    if(calModo === "mes") mesOff = v === 0 ? 0 : mesOff + v; else semana = v === 0 ? 0 : semana + v; render(); return; }
+  if(b.dataset.calGrande){ calGrande = !calGrande; document.body.classList.toggle("sin-scroll", calGrande); render(); return; }
+  if(b.dataset.kper){ kpiPer = b.dataset.kper; store.set("ad_kpi_per", kpiPer); render(); return; }
   if(b.dataset.hecha){ const f = b.dataset.hecha, l = datos.leads.find(x => x.folio === f);
     (async () => { if(l && sinPago(l)) await guardar(f, { seguimiento: "Visita pagada", nota: "Pago de visita registrado" });
       guardar(f, { seguimiento: "Visita realizada", nota: "Visita confirmada como hecha" }, "Visita confirmada. Ya cuenta en lo recabado."); })(); return; }
@@ -940,6 +983,21 @@ const pagoVisita = l => {
   ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   return ev[ev.length - 1][2];
 };
+/* Cuándo se registró el pago vigente (0 si no está pagada o no se sabe la fecha). */
+const pagoFecha = l => {
+  if(!pagoVisita(l)) return 0;
+  let t = 0;
+  String(l.historial || "").split("\n").forEach(line => { const m = line.match(/^(.+?) · (.*)$/); if(m && /Seguimiento: Visita pagada|Pagó la visita/.test(m[2])) t = Math.max(t, selloMs(m[1]) || 0); });
+  String(l.notas || "").split("\n").forEach(line => { const m = line.match(/^(.+?) · (.*)$/); if(m && /Pago de visita registrado/.test(m[2])) t = Math.max(t, selloMs(m[1]) || 0); });
+  return t;
+};
+/* Cuándo agendó su visita técnica por primera vez (en la página o con el equipo). */
+const agendoFecha = l => {
+  let t = 0;
+  String(l.historial || "").split("\n").forEach(line => { const m = line.match(/^(.+?) · (.*)$/);
+    if(m && /Apartó visita|Agendó visita|Seguimiento: Visita agendada/.test(m[2])){ const x = selloMs(m[1]) || 0; if(x && (!t || x < t)) t = x; } });
+  return t;
+};
 const sinPago = l => costoDe(l) > 0 && !pagoVisita(l);
 /* Visitas técnicas y al showroom de todos los prospectos (sin los perdidos). */
 function eventosAgenda(){
@@ -1014,6 +1072,91 @@ const pasaFiltro = (x, f) => f === "todo" || (f === "visitas" && x.tipo === "vis
   || (f === "notas" && x.tipo === "nota") || (f === "cierres" && (x.tipo === "cierre" || x.tipo === "perdido" || x.tipo === "etapa"));
 function lunes(offset){ const d = hoyInicio(); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w + offset * 7); return d; }
 
+/* ---------- Indicadores por periodo ---------- */
+function rangoKpi(){
+  const hoy = hoyInicio().getTime();
+  if(kpiPer === "custom" && kpiDesde && kpiHasta){
+    const a = new Date(kpiDesde + "T00:00").getTime(), b = new Date(kpiHasta + "T00:00").getTime() + DIA;
+    if(b > a) return [a, b];
+  }
+  const n = Number(kpiPer) || 7;
+  return [hoy - (n - 1) * DIA, hoy + DIA];
+}
+function panelKpis(ev){
+  const [a, b] = rangoKpi(), largo = b - a, pa = a - largo;
+  const cuenta = (x0, x1) => {
+    const en = t => t >= x0 && t < x1;
+    const llegaron = datos.leads.filter(l => en(l.fecha));
+    const contactados = datos.leads.filter(l => en(l.primerContacto));
+    const citas = datos.leads.filter(l => en(agendoFecha(l)));
+    const pagadas = datos.leads.filter(l => costoDe(l) > 0 && en(pagoFecha(l)));
+    const hechas = ev.filter(x => x.tipo === "tecnica" && x.est[1] === "hecha" && !sinPago(x.l) && en(x.dia.getTime()));
+    return { llegaron: llegaron.length, contactados: contactados.length, citas: citas.length, pagadas: pagadas.length,
+      cobrado: pagadas.reduce((s, l) => s + costoDe(l), 0), recabado: hechas.reduce((s, x) => s + costoDe(x.l), 0), hechas: hechas.length };
+  };
+  const k = cuenta(a, b), ant = cuenta(pa, a);
+  const dias = Math.round(largo / DIA);
+  const delta = (v, w, dinero) => { const d = v - w; if(!d) return `<span class="delta igual">igual que los ${dias} días anteriores</span>`;
+    return `<span class="delta ${d > 0 ? "sube" : "baja"}">${d > 0 ? "▲" : "▼"} ${dinero ? pesos(Math.abs(d)) : Math.abs(d)} vs ${dias} días anteriores</span>`; };
+  const fmtR = t => new Date(t).toLocaleDateString("es-MX", { day:"numeric", month:"short" }).replace(".", "");
+  const tarjeta = (et, ic, v, w, sub, base, dinero, clase) => `<div class="kpi ${clase || ""}"><span class="et">${ic}${et}</span><b class="num">${dinero ? pesos(v) : fmtNum(v)}</b>
+    ${base != null ? `<span class="barra-k"><i style="width:${Math.min(100, pct(v, base))}%"></i></span>` : ""}<span class="sub">${sub}</span>${delta(v, w, dinero)}</div>`;
+  const hoyIso = isoDia(hoyInicio());
+  return `<div class="kpi-cab"><div><b>Resultados</b><span>${fmtR(a)} al ${fmtR(b - DIA)}</span></div>
+    <div class="segmentado" role="group" aria-label="Periodo">${[["7","7 días"],["14","14 días"],["30","30 días"],["custom","Personalizado"]].map(([v, t]) => `<button data-kper="${v}" aria-pressed="${kpiPer === v}">${t}</button>`).join("")}</div></div>
+    ${kpiPer === "custom" ? `<div class="kpi-rango"><label>Del <input type="date" id="k-desde" value="${kpiDesde || isoDia(new Date(a))}" max="${hoyIso}"></label><label>al <input type="date" id="k-hasta" value="${kpiHasta || isoDia(new Date(b - DIA))}" max="${hoyIso}"></label></div>` : ""}
+    <div class="kpis cinco">
+      ${tarjeta("Personas que llegaron", I.persona, k.llegaron, ant.llegaron, "Leads nuevos del periodo", null)}
+      ${tarjeta("Contactados", I.ok, k.contactados, ant.contactados, `${pct(k.contactados, k.llegaron)}% de los que llegaron`, k.llegaron)}
+      ${tarjeta("Citas agendadas", I.cal, k.citas, ant.citas, `${pct(k.citas, k.contactados)}% de los contactados`, k.contactados)}
+      ${tarjeta("Visitas técnicas pagadas", I.pesos, k.pagadas, ant.pagadas, `${pct(k.pagadas, k.citas)}% de las citas · ${pesos(k.cobrado)} cobrados`, k.citas)}
+      ${tarjeta("Recabado en visitas", I.pesos, k.recabado, ant.recabado, `${k.hechas} ${k.hechas === 1 ? "visita pagada y hecha" : "visitas pagadas y hechas"}`, null, true, "dinero")}
+    </div>`;
+}
+/* ---------- Calendario: semana o mes, normal o a pantalla completa ---------- */
+function barraCal(ini, sabado, fmtD){
+  const mesD = new Date(hoyInicio().getFullYear(), hoyInicio().getMonth() + mesOff, 1);
+  const titulo = calModo === "mes" ? (mesOff === 0 ? "Este mes · " : "") + mesD.toLocaleDateString("es-MX", { month:"long", year:"numeric" })
+    : `${semana === 0 ? "Esta semana" : semana === 1 ? "La próxima semana" : semana === -1 ? "La semana pasada" : "Semana"} · ${fmtD(ini)} al ${fmtD(sabado)}`;
+  const enHoy = calModo === "mes" ? mesOff === 0 : semana === 0;
+  return `<div class="semana-nav"><span class="rango">${titulo}</span>
+    <div class="segmentado" role="group" aria-label="Vista del calendario"><button data-cal-modo="semana" aria-pressed="${calModo === "semana"}">Semana</button><button data-cal-modo="mes" aria-pressed="${calModo === "mes"}">Mes</button></div>
+    <button class="flecha" data-cal-mover="-1" aria-label="Anterior">‹</button>${enHoy ? "" : `<button class="btn chico sec" data-cal-mover="0">Hoy</button>`}<button class="flecha" data-cal-mover="1" aria-label="Siguiente">›</button>
+    <button class="btn chico sec cal-btn-grande" data-cal-grande="1">${calGrande ? "✕ Cerrar" : "⤢ Calendario grande"}</button></div>
+    <div class="leyenda"><span><i style="background:var(--tec)"></i>Visita técnica</span><span><i style="background:var(--sh)"></i>Showroom</span><span><i style="background:var(--green)"></i>Pagada</span><span><i style="background:var(--blue)"></i>Falta registrar pago</span><span><i style="background:var(--orange)"></i>¿Se hizo?</span></div>`;
+}
+const etiquetaEvt = x => x.tipo === "tecnica" ? "Visita técnica" : x.motivo === "Entrega de proyecto" ? "Entrega" : "Showroom";
+function calSemana(ini, enSemana, hoy){
+  const dias = [];
+  for(let i = 0; i < 6; i++){
+    const d = new Date(ini.getTime() + i * DIA), lista = enSemana.filter(x => x.dia.getTime() === d.getTime());
+    /* Lunes a sábado. El domingo no se muestra; si hubo un caso especial, aparece como aviso debajo. */
+    dias.push(`<div class="dia${d.getTime() === hoy ? " hoy" : d.getTime() < hoy ? " pasado" : ""}"><div class="dia-cab"><small>${d.toLocaleDateString("es-MX", { weekday:"short" }).replace(".", "")}</small><b>${d.getDate()}</b></div>
+      <div class="evts">${lista.length ? lista.map(x => `<button class="evt ${x.tipo}" data-lead="${esc(x.l.folio)}"><span class="h">${esc(x.hora)} · ${etiquetaEvt(x)}</span>
+        <span class="n">${esc(x.l.nombre)}</span>${x.tipo === "tecnica" ? `<span class="t2" style="display:block;font-size:12px;color:var(--text2)">${esc(x.l.ubic || x.l.zona || "")}</span>` : x.motivo ? `<span style="display:block;font-size:12px;color:var(--text2)">${esc(x.motivo)}</span>` : ""}
+        <span class="e ${x.est[1]}">${x.est[0]}</span></button>`).join("") : `<span class="libre">Sin citas</span>`}</div></div>`);
+  }
+  let h = `<div class="semana" style="--dias:6">${dias.join("")}</div>`;
+  const dom = enSemana.filter(x => x.dia.getDay() === 0);
+  if(dom.length) h += `<p class="nota-caja" style="margin-top:10px">Domingo (caso especial): ${dom.map(x => `<button class="enlace" data-lead="${esc(x.l.folio)}">${esc(x.hora)} · ${esc(x.l.nombre)}</button>`).join(", ")}</p>`;
+  return h;
+}
+function calMes(ev, hoy){
+  const base = new Date(hoyInicio().getFullYear(), hoyInicio().getMonth() + mesOff, 1), mes = base.getMonth();
+  const ini = new Date(base); ini.setDate(1 - ((base.getDay() + 6) % 7));       /* lunes de la primera semana */
+  const fin = new Date(base.getFullYear(), mes + 1, 0);
+  const cab = ["lun","mar","mié","jue","vie","sáb"].map(d => `<div class="mes-cab">${d}</div>`).join("");
+  let celdas = "", n = 0, tecMes = 0, shMes = 0;
+  for(let d = new Date(ini); d <= fin || d.getDay() !== 1; d = new Date(d.getTime() + DIA)){
+    if(d.getDay() === 0) continue;
+    if(++n > 42) break;
+    const t = d.getTime(), lista = ev.filter(x => x.dia.getTime() === t), fuera = d.getMonth() !== mes;
+    if(!fuera){ tecMes += lista.filter(x => x.tipo === "tecnica").length; shMes += lista.filter(x => x.tipo === "showroom").length; }
+    celdas += `<div class="mes-dia${fuera ? " fuera" : ""}${t === hoy ? " hoy" : t < hoy ? " pasado" : ""}"><span class="num-dia">${d.getDate()}</span>
+      ${lista.map(x => `<button class="mes-evt ${x.tipo} ${x.est[1]}" data-lead="${esc(x.l.folio)}" title="${esc(x.hora + " · " + etiquetaEvt(x) + " · " + x.l.nombre + " · " + x.est[0])}"><i></i><b class="hl">${esc(x.hora)}</b><b class="hc">${esc(String(x.hora).replace(":00", "").replace(/\s*([ap])m$/i, "$1"))}</b><span>${esc(x.l.nombre)}</span></button>`).join("")}</div>`;
+  }
+  return `<p class="mes-res">${tecMes} ${tecMes === 1 ? "visita técnica" : "visitas técnicas"} y ${shMes} ${shMes === 1 ? "cita" : "citas"} de showroom en el mes</p><div class="mes">${cab}${celdas}</div>`;
+}
 function vistaAgenda(){
   const hoy = hoyInicio().getTime(), ini = lunes(semana), fin = new Date(ini.getTime() + 7 * DIA);
   const ev = eventosAgenda(), enSemana = ev.filter(x => x.dia >= ini && x.dia < fin);
@@ -1030,30 +1173,12 @@ function vistaAgenda(){
   const faltaPago = ev.filter(x => x.tipo === "tecnica" && x.est[1] !== "hecha" && sinPago(x.l));
   const mesTxt = hoyInicio().toLocaleDateString("es-MX", { month:"long" });
   let h = encabezado("Agenda", "Visitas técnicas, visitas al showroom y lo importante de cada prospecto");
-  h += `<div class="kpis">
-    <div class="kpi dinero"><span class="et">${I.pesos}Recabado en visitas · ${mesTxt}</span><b class="num">${pesos(recabado)}</b><span class="sub">${hechasMes.length} ${hechasMes.length === 1 ? "visita pagada y confirmada" : "visitas pagadas y confirmadas"} como hechas</span></div>
-    <div class="kpi"><span class="et">${I.cal}Visitas técnicas esta semana</span><b class="num">${tec.length}</b><span class="sub">${tec.filter(x => x.est[1] === "hecha").length} hechas · ${tec.filter(x => x.dia.getTime() >= hoy).length} por venir</span></div>
-    <div class="kpi"><span class="et">${I.ok}Pagadas por adelantado</span><b class="num">${pesos(adelanto)}</b><span class="sub">${adelantadas.length} ${adelantadas.length === 1 ? "visita próxima ya pagada" : "visitas próximas ya pagadas"}. Pasa a recabado cuando se confirme hecha</span></div>
-    <div class="kpi ${pend.length || faltaPago.length ? "alerta" : ""}"><span class="et">${I.persona}Pendientes</span><b class="num">${pend.length + faltaPago.filter(x => x.est[1] !== "pend").length}</b><span class="sub">${pend.length || faltaPago.length ? `${pend.length} por confirmar si se hizo · ${faltaPago.length} sin pago registrado` : "Todo al día"}</span></div>
-  </div>`;
+  h += panelKpis(ev);
+  if(pend.length || faltaPago.length) h += `<div class="aviso-pend">${I.persona}<span><b>${new Set(pend.concat(faltaPago).map(x => x.l.folio + x.dia.getTime())).size} visitas con pendientes:</b> ${pend.length} por confirmar si se hizo · ${faltaPago.length} sin pago registrado${adelantadas.length ? ` · ${pesos(adelanto)} pagados por adelantado en ${adelantadas.length} ${adelantadas.length === 1 ? "visita próxima" : "visitas próximas"}` : ""}</span></div>`;
   if(pend.length) h += `<div class="grupo-titulo"><b>¿Se hizo la visita?</b><span>Confírmalo al día siguiente. Al confirmarla, su costo pasa a lo recabado</span></div>
     <div class="lista confirmar">${pend.slice().reverse().slice(0, confMas ? 200 : 3).map(x => `<div class="conf-fila"><button class="conf-info" data-lead="${esc(x.l.folio)}"><b>${esc(x.l.nombre)}</b><span>${x.dia.toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"short" }).replace(".", "")} · ${esc(x.hora)} · ${!costoDe(x.l) ? "sin costo" : sinPago(x.l) ? pesos(costoDe(x.l)) + " sin pago registrado" : pesos(costoDe(x.l)) + " pagada"}</span></button>
       <div class="conf-btns"><button class="btn chico" data-hecha="${esc(x.l.folio)}">${sinPago(x.l) ? `Sí se hizo y pagó ${pesos(costoDe(x.l))}` : "Sí se hizo"}</button><button class="btn chico sec" data-lead="${esc(x.l.folio)}">No, reagendar</button></div></div>`).join("")}${pend.length > 3 ? `<button class="ver-todo" data-accion="conf-mas">${confMas ? "Ver menos" : `Ver las ${pend.length} por confirmar`}</button>` : ""}</div>`;
-  h += `<div class="semana-nav"><span class="rango">${semana === 0 ? "Esta semana" : semana === 1 ? "La próxima semana" : semana === -1 ? "La semana pasada" : "Semana"} · ${fmtD(ini)} al ${fmtD(sabado)}</span>
-    <button class="flecha" data-semana="-1" aria-label="Semana anterior">‹</button>${semana ? `<button class="btn chico sec" data-semana="0">Hoy</button>` : ""}<button class="flecha" data-semana="1" aria-label="Semana siguiente">›</button></div>
-    <div class="leyenda"><span><i style="background:var(--tec)"></i>Visita técnica</span><span><i style="background:var(--sh)"></i>Showroom</span></div>`;
-  const dias = [];
-  for(let i = 0; i < 6; i++){
-    const d = new Date(ini.getTime() + i * DIA), lista = enSemana.filter(x => x.dia.getTime() === d.getTime());
-    /* Lunes a sábado. El domingo no se muestra; si hubo un caso especial, aparece como aviso debajo. */
-    dias.push(`<div class="dia${d.getTime() === hoy ? " hoy" : d.getTime() < hoy ? " pasado" : ""}"><div class="dia-cab"><small>${d.toLocaleDateString("es-MX", { weekday:"short" }).replace(".", "")}</small><b>${d.getDate()}</b></div>
-      <div class="evts">${lista.length ? lista.map(x => `<button class="evt ${x.tipo}" data-lead="${esc(x.l.folio)}"><span class="h">${esc(x.hora)} · ${x.tipo === "tecnica" ? "Visita técnica" : x.motivo === "Entrega de proyecto" ? "Entrega" : "Showroom"}</span>
-        <span class="n">${esc(x.l.nombre)}</span>${x.tipo === "tecnica" ? `<span class="t2" style="display:block;font-size:12px;color:var(--text2)">${esc(x.l.ubic || x.l.zona || "")}</span>` : x.motivo ? `<span style="display:block;font-size:12px;color:var(--text2)">${esc(x.motivo)}</span>` : ""}
-        <span class="e ${x.est[1]}">${x.est[0]}</span></button>`).join("") : `<span class="libre">Sin citas</span>`}</div></div>`);
-  }
-  h += `<div class="semana" style="--dias:${dias.length}">${dias.join("")}</div>`;
-  { const dom = enSemana.filter(x => x.dia.getDay() === 0);
-  if(dom.length) h += `<p class="nota-caja" style="margin-top:10px">Domingo (caso especial): ${dom.map(x => `<button class="enlace" data-lead="${esc(x.l.folio)}">${esc(x.hora)} · ${esc(x.l.nombre)}</button>`).join(", ")}</p>`; }
+  h += `<div class="calendario${calGrande ? " grande" : ""}" id="cal">` + barraCal(ini, sabado, fmtD) + (calModo === "mes" ? calMes(ev, hoy) : calSemana(ini, enSemana, hoy)) + `</div>`;
   const de = dispEstado[semana];
   h += `<div class="grupo-titulo"><b>Showroom y taller</b><span>Las horas que marcan Daniel y Omar en su link. Romo agenda el showroom en las horas verdes</span></div>
     <div class="caja disp-caja">${de === true ? dTabla(dispCRM, dSemana(semana)) : de === "accion" ? `<p class="nota-caja">Falta actualizar el Apps Script para ver las horas del equipo.</p>` : de && de !== "cargando" ? `<p class="nota-caja">No se pudieron cargar las horas del equipo.</p>` : `<p class="nota-caja">Cargando…</p>`}
@@ -1384,7 +1509,10 @@ function cerrarFicha(){
 }
 $("cerrar-ficha").onclick = cerrarFicha;
 $("velo").onclick = cerrarFicha;
-document.addEventListener("keydown", e => { if(e.key === "Escape" && fichaFolio) cerrarFicha(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && fichaFolio) cerrarFicha(); else if(e.key === "Escape" && calGrande){ calGrande = false; document.body.classList.remove("sin-scroll"); render(); } });
+document.addEventListener("change", e => {
+  if(e.target.id === "k-desde" || e.target.id === "k-hasta"){ kpiDesde = $("k-desde").value; kpiHasta = $("k-hasta").value; render(); }
+});
 
 const NOMBRE_LARGO = { "Daniel": "el Ing. Daniel García", "Arq. Eric": "el Arq. Eric", "Arq. Omar": "el Arq. Omar" };
 const AGENTE_URL = ""; // URL del agente de WhatsApp (Cloudflare). Vacío = el CRM funciona sin agente.
