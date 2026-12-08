@@ -90,6 +90,7 @@ a{color:inherit;text-decoration:none}
 .linea p::before{content:"";position:absolute;left:-21px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 2.5px var(--accent)}
 .linea p:first-child::before{background:var(--accent)}
 .linea small{display:block;font-size:12px;color:var(--text2)}
+.quitar-pago{display:block;margin:10px auto 0;background:none;border:0;color:var(--text2);font:inherit;font-size:14.5px;text-decoration:underline;cursor:pointer;padding:8px}
 .notas-eq{padding:14px 16px}
 .notas-eq p{font-size:15px;line-height:1.45;padding:10px 0;border-top:1px solid var(--sep);white-space:pre-wrap;overflow-wrap:anywhere}
 .notas-eq p:first-of-type{border-top:0;padding-top:2px}
@@ -348,7 +349,7 @@ const PASOS = [
   ["visita", "⌂", "Hice la visita", "Ya fuimos a medir", "Visita realizada"],
   ["propuesta", "▤", "Envié propuesta", "Render y presupuesto", "Propuesta enviada"],
   ["gano", "★", "¡Cerramos!", "Anota el monto", "Ganado"],
-  ["perdido", "–", "No calificado", "Elige el motivo", "Perdido"]
+  ["perdido", "–", "No califica", "Elige el motivo", "Perdido"]
 ];
 function pintar(){
   const [sigT, sigS] = siguiente();
@@ -380,6 +381,7 @@ function pintar(){
   if(L.seg === "Visita agendada" || L.seg === "Visita pagada") h += `<a class="gran wa" id="b-cita" style="margin-top:10px;display:flex" href="https://wa.me/?text=${encodeURIComponent(msjCita())}" target="_blank" rel="noopener">Mandar cita al grupo de marketing</a>`;
   h += `<p class="titulo">¿Qué pasó?</p><div class="pasos">${PASOS.map(([id, ic, t, s, et]) =>
     `<button class="paso ${et === L.seg ? "actual" : ""} ${id === "nocontesto" || id === "perdido" ? "rojo" : id === "gano" ? "verde" : ""}" data-paso="${id}" ${id === "nocontesto" && L.intentos >= 5 ? "disabled" : ""}><i>${ic}</i><b>${t}</b><span>${s}</span></button>`).join("")}</div>`;
+  if(L.seg === "Visita pagada") h += `<button class="quitar-pago" id="b-quitar-pago" type="button">Quitar pago registrado</button>`;
 
   if(panel === "agendo") h += `<section class="card panel"><p>¿Qué día es la visita? <span style="font-weight:400;color:var(--text2);font-size:14px">Lunes a sábado, de 7 am a 9 pm (lo normal es de 10 a 5). Domingo solo en casos especiales. Duran 1 hora y van dos personas.</span></p><input type="date" id="v-fecha" min="${iso(new Date())}">
     <div class="opciones" role="group" aria-label="Horario">${HORARIOS.map((x, i) => verHora(HORARIOS, i, horario) ? `<button data-hora="${x}" aria-pressed="${horario === x}">${x}</button>` : "").join("")}${botonMas()}</div>
@@ -423,6 +425,7 @@ function conectar(){
     try{ await navigator.clipboard.writeText(t); toast("Mensaje copiado"); }
     catch(e){ const r = document.createRange(); r.selectNodeContents($("txt-primero")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("Mensaje seleccionado: cópialo"); }
   };
+  const bq = $("b-quitar-pago"); if(bq) bq.onclick = () => guardar({ seguimiento: "Visita agendada", nota: "Pago de visita anulado" }, "Pago quitado: la visita vuelve a quedar sin pago");
   const bc = $("b-cita"); if(bc) bc.onclick = () => guardar({ nota: "Cita enviada al grupo de marketing" }, "Cita enviada al grupo");
   $("b-tel").onclick = () => { yo ? guardar(conIntento({ contacto: "Llamada" }), "Llamada registrada") : toast("Toca tu nombre para que quede registrado"); };
   document.querySelectorAll("[data-paso]").forEach(b => b.onclick = () => {
@@ -430,7 +433,7 @@ function conectar(){
     if(!yo){ toast("Primero toca tu nombre"); return; }
     if(p === "nocontesto") return guardar(conIntento({ contacto: "No contestó" }), `Intento ${Math.min(L.intentos + 1, 5)} de 5 registrado`);
     if(p === "contesto"){ const d = new Date(); d.setDate(d.getDate() + 2); return guardar({ seguimiento: "Contactado", contacto: "Contestó", proximo: iso(d) }, "Listo: contestó · seguimiento en 2 días"); }
-    if(p === "pago") return guardar({ seguimiento: "Visita pagada", contacto: "Pagó la visita" }, "Visita pagada registrada");
+    if(p === "pago") return guardar({ seguimiento: "Visita pagada", contacto: "Pagó la visita", nota: "Pago de visita registrado" }, "Visita pagada registrada");
     if(p === "visita") return guardar({ seguimiento: "Visita realizada" }, "Visita realizada registrada");
     if(p === "propuesta"){ const d = new Date(); d.setDate(d.getDate() + 3); return guardar({ seguimiento: "Propuesta enviada", proximo: iso(d) }, "Propuesta registrada · seguimiento en 3 días"); }
     panel = panel === p ? "" : p; pintar();
@@ -450,7 +453,7 @@ function conectar(){
     guardar(c, "Visita agendada · ahora mándale la confirmación y el pago por WhatsApp");
   };
   const gg = $("g-gano"); if(gg) gg.onclick = () => { const v = $("v-monto").value; if(!v){ toast("Escribe el monto"); return; } guardar({ seguimiento: "Ganado", monto: v }, "¡Cocina cerrada!"); };
-  document.querySelectorAll("[data-motivo]").forEach(b => b.onclick = () => guardar({ seguimiento: "Perdido", motivo: b.dataset.motivo }, "Registrado como lead no calificado"));
+  document.querySelectorAll("[data-motivo]").forEach(b => b.onclick = () => guardar({ seguimiento: "Perdido", motivo: b.dataset.motivo }, "Registrado como No califica"));
   $("g-nota").onclick = () => { const v = $("v-nota").value.trim(); if(!v){ toast("Escribe la nota"); return; } guardar({ nota: v }, "Nota guardada"); };
   const sCam = $("s-cambiar"); if(sCam) sCam.onclick = async () => {
     shEdit = true; shHora = ""; shMotivo = L.shMotivo || ""; shFechaSel = L.shFecha && L.shFecha >= hoy0() ? iso(new Date(L.shFecha)) : "";

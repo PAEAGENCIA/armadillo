@@ -732,16 +732,19 @@ function aplicarLocal(l, c){
 /* ---------- Navegación ---------- */
 function ir(v){ vista = v; store.set("ad_crm_vista", v); render(); window.scrollTo(0,0); }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-hecha],[data-pago],[data-ir],[data-accion],[data-lead],[data-filtro],[data-periodo],[data-etapa-filtro],[data-embudo],[data-semana],[data-act-filtro]");
+  const b = e.target.closest("[data-hecha],[data-pago],[data-quitar-pago],[data-ir],[data-accion],[data-lead],[data-filtro],[data-periodo],[data-etapa-filtro],[data-embudo],[data-semana],[data-act-filtro]");
   if(!b) return;
   if(b.dataset.semana !== undefined){ semana = b.dataset.semana === "0" ? 0 : semana + Number(b.dataset.semana); render(); return; }
   if(b.dataset.hecha){ const f = b.dataset.hecha, l = datos.leads.find(x => x.folio === f);
-    (async () => { if(l && sinPago(l)) await guardar(f, { seguimiento: "Visita pagada" });
+    (async () => { if(l && sinPago(l)) await guardar(f, { seguimiento: "Visita pagada", nota: "Pago de visita registrado" });
       guardar(f, { seguimiento: "Visita realizada", nota: "Visita confirmada como hecha" }, "Visita confirmada. Ya cuenta en lo recabado."); })(); return; }
   if(b.dataset.pago){ const f = b.dataset.pago, l = datos.leads.find(x => x.folio === f), prev = l && l.seguimiento;
     /* Si ya va más adelante (visita hecha, propuesta, ganado), se registra el pago y se regresa a su etapa: el lead no retrocede. */
-    (async () => { if(["Visita realizada", "Propuesta enviada", "Ganado"].includes(prev)){ await guardar(f, { seguimiento: "Visita pagada" }); guardar(f, { seguimiento: prev }, "Pago registrado."); }
-      else guardar(f, { seguimiento: "Visita pagada" }, "Pago registrado."); })(); return; }
+    (async () => { if(["Visita realizada", "Propuesta enviada", "Ganado"].includes(prev)){ await guardar(f, { seguimiento: "Visita pagada", nota: "Pago de visita registrado" }); guardar(f, { seguimiento: prev }, "Pago registrado."); }
+      else guardar(f, { seguimiento: "Visita pagada", nota: "Pago de visita registrado" }, "Pago registrado."); })(); return; }
+  if(b.dataset.quitarPago){ const f = b.dataset.quitarPago, l = datos.leads.find(x => x.folio === f);
+    /* Quita el pago sin borrar el historial: si estaba en "Visita pagada" regresa a "Visita agendada"; si ya iba más adelante, se queda en su etapa. */
+    guardar(f, Object.assign({ nota: "Pago de visita anulado" }, l && l.seguimiento === "Visita pagada" ? { seguimiento: "Visita agendada" } : {}), "Pago quitado. Ya no cuenta en lo recabado."); return; }
   if(b.dataset.actFiltro){ actFiltro = b.dataset.actFiltro; actMas = false; render(); return; }
   if(b.dataset.accion === "conf-mas"){ confMas = !confMas; render(); return; }
   if(b.dataset.accion === "act-mas"){ actMas = !actMas; render(); return; }
@@ -928,7 +931,15 @@ const visitaHecha = l => ["Visita realizada", "Propuesta enviada", "Ganado"].inc
 const porConfirmar = () => eventosAgenda().filter(x => x.tipo === "tecnica" && x.est[1] === "pend");
 /* El pago de la visita es un hecho aparte de la etapa: queda registrado desde que el lead pasa por "Visita pagada",
    aunque después avance a Visita realizada, Propuesta o Ganado. Así el dinero no depende de en qué etapa está hoy. */
-const pagoVisita = l => l.seguimiento === "Visita pagada" || /Seguimiento: Visita pagada/.test(l.historial || "");
+/* Se puede quitar: "Quitar pago registrado" deja la nota "Pago de visita anulado". Gana el movimiento más reciente entre el historial y esas notas. */
+const pagoVisita = l => {
+  const ev = [];
+  String(l.historial || "").split("\n").forEach((line, i) => { const m = line.match(/^(.+?) · (.*)$/); if(m && /Seguimiento: Visita pagada|Pagó la visita/.test(m[2])) ev.push([selloMs(m[1]), i, true]); });
+  String(l.notas || "").split("\n").forEach((line, i) => { const m = line.match(/^(.+?) · (.*)$/); if(m && /Pago de visita (registrado|anulado)/.test(m[2])) ev.push([selloMs(m[1]), 1e4 + i, /registrado/.test(m[2])]); });
+  if(!ev.length) return l.seguimiento === "Visita pagada";
+  ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  return ev[ev.length - 1][2];
+};
 const sinPago = l => costoDe(l) > 0 && !pagoVisita(l);
 /* Visitas técnicas y al showroom de todos los prospectos (sin los perdidos). */
 function eventosAgenda(){
@@ -1572,7 +1583,7 @@ function pintarFicha(){
       <span class="txt"><b>${esc(l.visitaDia || (vf ? diaLargo(vf) : "Sin fecha"))}</b><span>${esc(l.visitaHora || "")}${l.ubic ? " · " + esc(l.ubic) : ""}</span></span>
       ${l.seguimiento === "Nuevo" || l.seguimiento === "Contactado" ? `<button class="btn chico" id="confirmar-visita">Confirmar</button>` : ""}</div>
       <div class="dato"><span>Van a la visita</span><b>Ing. Daniel García y Arq. Omar</b></div><div class="dato"><span>Costo de la visita</span><b>${costoDe(l) ? pesos(costoDe(l)) : "Sin costo (medición)"}${costoDe(l) ? (pagoVisita(l) ? " · pagada" : " · sin pago registrado") : ""}</b></div>
-      ${editVisita ? formVisita : `<div class="rapidos">${l.seguimiento === "Visita agendada" || l.seguimiento === "Visita pagada" ? `<a class="btn chico" id="cita-grupo" href="https://wa.me/?text=${encodeURIComponent(msjCita(l))}" target="_blank" rel="noopener" style="color:#fff">${I.enviar}Mandar cita al grupo de marketing</a>` : ""}${activo(l) && sinPago(l) ? `<button class="btn chico" data-pago="${esc(l.folio)}" style="background:var(--green);color:#fff">Registrar pago (${pesos(costoDe(l))})</button>` : ""}${activo(l) ? `<button id="cambiar-visita">Cambiar fecha</button>` : ""}</div>`}</div>`;
+      ${editVisita ? formVisita : `<div class="rapidos">${l.seguimiento === "Visita agendada" || l.seguimiento === "Visita pagada" ? `<a class="btn chico" id="cita-grupo" href="https://wa.me/?text=${encodeURIComponent(msjCita(l))}" target="_blank" rel="noopener" style="color:#fff">${I.enviar}Mandar cita al grupo de marketing</a>` : ""}${activo(l) && sinPago(l) ? `<button class="btn chico" data-pago="${esc(l.folio)}" style="background:var(--green);color:#fff">Registrar pago (${pesos(costoDe(l))})</button>` : ""}${costoDe(l) > 0 && pagoVisita(l) ? `<button data-quitar-pago="${esc(l.folio)}">Quitar pago registrado</button>` : ""}${activo(l) ? `<button id="cambiar-visita">Cambiar fecha</button>` : ""}</div>`}</div>`;
   } else if(activo(l)){
     h += `<p class="seccion-t">Visita técnica</p><div class="caja">${editVisita ? formVisita : `<div class="rapidos" style="padding-top:12px"><button id="cambiar-visita">Agendar visita técnica</button></div>`}</div>`;
   }
