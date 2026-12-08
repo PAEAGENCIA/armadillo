@@ -732,10 +732,13 @@ function aplicarLocal(l, c){
 /* ---------- Navegación ---------- */
 function ir(v){ vista = v; store.set("ad_crm_vista", v); render(); window.scrollTo(0,0); }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-hecha],[data-ir],[data-accion],[data-lead],[data-filtro],[data-periodo],[data-etapa-filtro],[data-embudo],[data-semana],[data-act-filtro]");
+  const b = e.target.closest("[data-hecha],[data-pago],[data-ir],[data-accion],[data-lead],[data-filtro],[data-periodo],[data-etapa-filtro],[data-embudo],[data-semana],[data-act-filtro]");
   if(!b) return;
   if(b.dataset.semana !== undefined){ semana = b.dataset.semana === "0" ? 0 : semana + Number(b.dataset.semana); render(); return; }
-  if(b.dataset.hecha){ guardar(b.dataset.hecha, { seguimiento: "Visita realizada", nota: "Visita confirmada como hecha" }, "Visita confirmada. Ya cuenta en lo recabado."); return; }
+  if(b.dataset.hecha){ const f = b.dataset.hecha, l = datos.leads.find(x => x.folio === f);
+    (async () => { if(l && sinPago(l)) await guardar(f, { seguimiento: "Visita pagada" });
+      guardar(f, { seguimiento: "Visita realizada", nota: "Visita confirmada como hecha" }, "Visita confirmada. Ya cuenta en lo recabado."); })(); return; }
+  if(b.dataset.pago){ guardar(b.dataset.pago, { seguimiento: "Visita pagada" }, "Pago registrado."); return; }
   if(b.dataset.actFiltro){ actFiltro = b.dataset.actFiltro; actMas = false; render(); return; }
   if(b.dataset.accion === "conf-mas"){ confMas = !confMas; render(); return; }
   if(b.dataset.accion === "act-mas"){ actMas = !actMas; render(); return; }
@@ -920,6 +923,10 @@ const ETAPAS_CON_VISITA = ["Visita agendada", "Visita pagada", "Visita realizada
 /* La visita cuenta como hecha (y su costo como recabado) solo cuando alguien confirma, a partir del día siguiente, que sí se hizo. */
 const visitaHecha = l => ["Visita realizada", "Propuesta enviada", "Ganado"].includes(l.seguimiento);
 const porConfirmar = () => eventosAgenda().filter(x => x.tipo === "tecnica" && x.est[1] === "pend");
+/* El pago de la visita es un hecho aparte de la etapa: queda registrado desde que el lead pasa por "Visita pagada",
+   aunque después avance a Visita realizada, Propuesta o Ganado. Así el dinero no depende de en qué etapa está hoy. */
+const pagoVisita = l => l.seguimiento === "Visita pagada" || /Seguimiento: Visita pagada/.test(l.historial || "");
+const sinPago = l => costoDe(l) > 0 && !pagoVisita(l);
 /* Visitas técnicas y al showroom de todos los prospectos (sin los perdidos). */
 function eventosAgenda(){
   const ev = [];
@@ -927,7 +934,7 @@ function eventosAgenda(){
     if(l.seguimiento === "Perdido") return;
     if(l.visitaFecha && (apartoVisita(l) || ETAPAS_CON_VISITA.includes(l.seguimiento))){
       const paso = l.visitaFecha.getTime() < hoyInicio().getTime();   /* la confirmación es a partir del día siguiente */
-      const est = !paso ? ["Agendada", "ok"] : visitaHecha(l) ? ["Realizada", "hecha"] : ["¿Se hizo?", "pend"];
+      const est = !paso ? (sinPago(l) ? ["Falta registrar pago", "conf"] : ["Pagada", "ok"]) : visitaHecha(l) ? ["Realizada", "hecha"] : ["¿Se hizo?", "pend"];
       ev.push({ tipo: "tecnica", l, dia: l.visitaFecha, hora: horaCorta(l.visitaHora), min: minutos(l.visitaHora), est });
     }
     if(l.showroomFecha) ev.push({ tipo: "showroom", l, dia: l.showroomFecha, hora: horaCorta(l.showroomHora), min: minutos(l.showroomHora),
@@ -1001,19 +1008,23 @@ function vistaAgenda(){
   const sabado = new Date(ini.getTime() + 5 * DIA);
   const mesIni = new Date(hoyInicio().getFullYear(), hoyInicio().getMonth(), 1).getTime();
   const tecMes = ev.filter(x => x.tipo === "tecnica" && x.dia.getTime() >= mesIni && x.dia.getTime() < hoy);
-  const hechasMes = tecMes.filter(x => x.est[1] === "hecha"), recabado = hechasMes.reduce((a, x) => a + costoDe(x.l), 0);
-  const pend = porConfirmar(), proximas = ev.filter(x => x.tipo === "tecnica" && x.dia.getTime() >= hoy && x.est[1] !== "hecha");
+  /* Recabado: visitas que se pagaron Y se confirmaron hechas. Es el único número de dinero que no puede estar inflado. */
+  const hechasMes = tecMes.filter(x => x.est[1] === "hecha" && !sinPago(x.l)), recabado = hechasMes.reduce((a, x) => a + costoDe(x.l), 0);
+  const pend = porConfirmar();
+  const futuras = ev.filter(x => x.tipo === "tecnica" && x.dia.getTime() >= hoy);
+  const adelantadas = futuras.filter(x => costoDe(x.l) > 0 && !sinPago(x.l)), adelanto = adelantadas.reduce((a, x) => a + costoDe(x.l), 0);
+  const faltaPago = ev.filter(x => x.tipo === "tecnica" && x.est[1] !== "hecha" && sinPago(x.l));
   const mesTxt = hoyInicio().toLocaleDateString("es-MX", { month:"long" });
   let h = encabezado("Agenda", "Visitas técnicas, visitas al showroom y lo importante de cada prospecto");
   h += `<div class="kpis">
-    <div class="kpi dinero"><span class="et">${I.pesos}Recabado en visitas · ${mesTxt}</span><b class="num">${pesos(recabado)}</b><span class="sub">${hechasMes.length} ${hechasMes.length === 1 ? "visita confirmada" : "visitas confirmadas"}. Solo cuenta las que ya se confirmaron hechas</span></div>
-    <div class="kpi"><span class="et">${I.cal}Visitas técnicas esta semana</span><b class="num">${tec.length}</b><span class="sub">${tec.filter(x => x.est[1] === "hecha").length} hechas · ${tec.filter(x => x.est[1] === "ok").length} por venir</span></div>
-    <div class="kpi solo-pc"><span class="et">${I.ok}Próximas visitas</span><b class="num">${proximas.length}</b><span class="sub">${proximas.length ? "La siguiente: " + proximas[0].dia.toLocaleDateString("es-MX", { weekday:"short", day:"numeric" }).replace(".", "") + ", " + proximas[0].hora : "Sin visitas agendadas"}</span></div>
-    <div class="kpi ${pend.length ? "alerta" : ""}"><span class="et">${I.persona}Por confirmar</span><b class="num">${pend.length}</b><span class="sub">${pend.length ? "Visitas que ya pasaron. Confirma si se hicieron" : "Todas las visitas pasadas están confirmadas"}</span></div>
+    <div class="kpi dinero"><span class="et">${I.pesos}Recabado en visitas · ${mesTxt}</span><b class="num">${pesos(recabado)}</b><span class="sub">${hechasMes.length} ${hechasMes.length === 1 ? "visita pagada y confirmada" : "visitas pagadas y confirmadas"} como hechas</span></div>
+    <div class="kpi"><span class="et">${I.cal}Visitas técnicas esta semana</span><b class="num">${tec.length}</b><span class="sub">${tec.filter(x => x.est[1] === "hecha").length} hechas · ${tec.filter(x => x.dia.getTime() >= hoy).length} por venir</span></div>
+    <div class="kpi"><span class="et">${I.ok}Pagadas por adelantado</span><b class="num">${pesos(adelanto)}</b><span class="sub">${adelantadas.length} ${adelantadas.length === 1 ? "visita próxima ya pagada" : "visitas próximas ya pagadas"}. Pasa a recabado cuando se confirme hecha</span></div>
+    <div class="kpi ${pend.length || faltaPago.length ? "alerta" : ""}"><span class="et">${I.persona}Pendientes</span><b class="num">${pend.length + faltaPago.filter(x => x.est[1] !== "pend").length}</b><span class="sub">${pend.length || faltaPago.length ? `${pend.length} por confirmar si se hizo · ${faltaPago.length} sin pago registrado` : "Todo al día"}</span></div>
   </div>`;
-  if(pend.length) h += `<div class="grupo-titulo"><b>¿Se hizo la visita?</b><span>Confírmalo al día siguiente. Al tocar "Sí se hizo", su costo se suma a lo recabado</span></div>
-    <div class="lista confirmar">${pend.slice().reverse().slice(0, confMas ? 200 : 3).map(x => `<div class="conf-fila"><button class="conf-info" data-lead="${esc(x.l.folio)}"><b>${esc(x.l.nombre)}</b><span>${x.dia.toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"short" }).replace(".", "")} · ${esc(x.hora)} · ${costoDe(x.l) ? pesos(costoDe(x.l)) : "sin costo"}</span></button>
-      <div class="conf-btns"><button class="btn chico" data-hecha="${esc(x.l.folio)}">Sí se hizo</button><button class="btn chico sec" data-lead="${esc(x.l.folio)}">No, reagendar</button></div></div>`).join("")}${pend.length > 3 ? `<button class="ver-todo" data-accion="conf-mas">${confMas ? "Ver menos" : `Ver las ${pend.length} por confirmar`}</button>` : ""}</div>`;
+  if(pend.length) h += `<div class="grupo-titulo"><b>¿Se hizo la visita?</b><span>Confírmalo al día siguiente. Al confirmarla, su costo pasa a lo recabado</span></div>
+    <div class="lista confirmar">${pend.slice().reverse().slice(0, confMas ? 200 : 3).map(x => `<div class="conf-fila"><button class="conf-info" data-lead="${esc(x.l.folio)}"><b>${esc(x.l.nombre)}</b><span>${x.dia.toLocaleDateString("es-MX", { weekday:"long", day:"numeric", month:"short" }).replace(".", "")} · ${esc(x.hora)} · ${!costoDe(x.l) ? "sin costo" : sinPago(x.l) ? pesos(costoDe(x.l)) + " sin pago registrado" : pesos(costoDe(x.l)) + " pagada"}</span></button>
+      <div class="conf-btns"><button class="btn chico" data-hecha="${esc(x.l.folio)}">${sinPago(x.l) ? `Sí se hizo y pagó ${pesos(costoDe(x.l))}` : "Sí se hizo"}</button><button class="btn chico sec" data-lead="${esc(x.l.folio)}">No, reagendar</button></div></div>`).join("")}${pend.length > 3 ? `<button class="ver-todo" data-accion="conf-mas">${confMas ? "Ver menos" : `Ver las ${pend.length} por confirmar`}</button>` : ""}</div>`;
   h += `<div class="semana-nav"><span class="rango">${semana === 0 ? "Esta semana" : semana === 1 ? "La próxima semana" : semana === -1 ? "La semana pasada" : "Semana"} · ${fmtD(ini)} al ${fmtD(sabado)}</span>
     <button class="flecha" data-semana="-1" aria-label="Semana anterior">‹</button>${semana ? `<button class="btn chico sec" data-semana="0">Hoy</button>` : ""}<button class="flecha" data-semana="1" aria-label="Semana siguiente">›</button></div>
     <div class="leyenda"><span><i style="background:var(--tec)"></i>Visita técnica</span><span><i style="background:var(--sh)"></i>Showroom</span></div>`;
@@ -1511,7 +1522,7 @@ function msjGrupo(l){
 }
 /* Confirmación de cita para el grupo de WhatsApp de marketing. Sin emojis: en computadora se vuelven "?". */
 function msjCita(l){
-  const pagada = l.seguimiento === "Visita pagada";
+  const pagada = pagoVisita(l);
   return [`*CITA CONFIRMADA · ${l.folio}*`, "",
     `*${l.nombre}*`,
     `Día: ${l.visitaDia || "sin fecha"}${l.visitaHora ? ", " + l.visitaHora : ""}`,
@@ -1557,8 +1568,8 @@ function pintarFicha(){
       <span class="cal"><small>${vf ? vf.toLocaleDateString("es-MX",{weekday:"short"}).replace(".","") : "—"}</small><b>${vf ? vf.getDate() : "?"}</b></span>
       <span class="txt"><b>${esc(l.visitaDia || (vf ? diaLargo(vf) : "Sin fecha"))}</b><span>${esc(l.visitaHora || "")}${l.ubic ? " · " + esc(l.ubic) : ""}</span></span>
       ${l.seguimiento === "Nuevo" || l.seguimiento === "Contactado" ? `<button class="btn chico" id="confirmar-visita">Confirmar</button>` : ""}</div>
-      <div class="dato"><span>Van a la visita</span><b>Ing. Daniel García y Arq. Omar</b></div><div class="dato"><span>Costo de la visita</span><b>${costoDe(l) ? pesos(costoDe(l)) : "Sin costo (medición)"}${costoDe(l) && (l.seguimiento === "Visita pagada" || ["Visita realizada","Propuesta enviada","Ganado"].includes(l.seguimiento)) ? " · pagada" : ""}</b></div>
-      ${editVisita ? formVisita : `<div class="rapidos">${l.seguimiento === "Visita agendada" || l.seguimiento === "Visita pagada" ? `<a class="btn chico" id="cita-grupo" href="https://wa.me/?text=${encodeURIComponent(msjCita(l))}" target="_blank" rel="noopener" style="color:#fff">${I.enviar}Mandar cita al grupo de marketing</a>` : ""}${activo(l) ? `<button id="cambiar-visita">Cambiar fecha</button>` : ""}</div>`}</div>`;
+      <div class="dato"><span>Van a la visita</span><b>Ing. Daniel García y Arq. Omar</b></div><div class="dato"><span>Costo de la visita</span><b>${costoDe(l) ? pesos(costoDe(l)) : "Sin costo (medición)"}${costoDe(l) ? (pagoVisita(l) ? " · pagada" : " · sin pago registrado") : ""}</b></div>
+      ${editVisita ? formVisita : `<div class="rapidos">${l.seguimiento === "Visita agendada" || l.seguimiento === "Visita pagada" ? `<a class="btn chico" id="cita-grupo" href="https://wa.me/?text=${encodeURIComponent(msjCita(l))}" target="_blank" rel="noopener" style="color:#fff">${I.enviar}Mandar cita al grupo de marketing</a>` : ""}${activo(l) && sinPago(l) ? `<button class="btn chico" data-pago="${esc(l.folio)}" style="background:var(--green);color:#fff">Registrar pago (${pesos(costoDe(l))})</button>` : ""}${activo(l) ? `<button id="cambiar-visita">Cambiar fecha</button>` : ""}</div>`}</div>`;
   } else if(activo(l)){
     h += `<p class="seccion-t">Visita técnica</p><div class="caja">${editVisita ? formVisita : `<div class="rapidos" style="padding-top:12px"><button id="cambiar-visita">Agendar visita técnica</button></div>`}</div>`;
   }
