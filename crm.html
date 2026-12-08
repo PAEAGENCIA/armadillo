@@ -1757,7 +1757,7 @@ function pintarFicha(){
       <div class="linea-form"><input type="date" id="f-vfecha" value="${vf ? isoDia(vf) : ""}" min="${isoDia(new Date())}" aria-label="Día de la visita técnica"></div>
       <div class="horas" role="group" aria-label="Horario de la visita">${botonesHora(HORARIOS_VISITA, "vhora", horaSel)}</div>
       <div class="linea-form costo"><label for="f-costo">Costo de la visita</label><span class="pre">$</span><input type="number" inputmode="numeric" id="f-costo" value="${costoDe(l)}" min="0" step="50"></div>
-      <p class="nota-caja">Lunes a sábado, de 7 am a 9 pm (lo normal es de 10 a 5). Domingo solo en casos especiales. Duran 1 hora y van el Ing. Daniel García y el Arq. Omar. Si es la medición de un centro de entretenimiento ya apartado, pon el costo en $0.</p>
+      <p class="nota-caja">Lunes a sábado, de 7 am a 9 pm (lo normal es de 10 a 5). Domingo solo en casos especiales. Duran 1 hora y van el Ing. Daniel García y el Arq. Omar. La visita cuesta $1,500 en cocinas y en centros de entretenimiento; cámbialo solo en casos especiales.</p>
       <div class="rapidos"><button class="btn chico" id="g-visita" style="color:#fff">Guardar visita</button>${tieneVisita ? `<button data-cancelar-form>Cancelar</button>` : ""}</div>`;
   if(tieneVisita){
     h += `<p class="seccion-t">Visita técnica</p><div class="caja"><div class="visita-caja">

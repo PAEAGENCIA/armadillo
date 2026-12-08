@@ -385,7 +385,7 @@ function pintar(){
 
   if(panel === "agendo") h += `<section class="card panel"><p>¿Qué día es la visita? <span style="font-weight:400;color:var(--text2);font-size:14px">Lunes a sábado, de 7 am a 9 pm (lo normal es de 10 a 5). Domingo solo en casos especiales. Duran 1 hora y van dos personas.</span></p><input type="date" id="v-fecha" min="${iso(new Date())}">
     <div class="opciones" role="group" aria-label="Horario">${HORARIOS.map((x, i) => verHora(HORARIOS, i, horario) ? `<button data-hora="${x}" aria-pressed="${horario === x}">${x}</button>` : "").join("")}${botonMas()}</div>
-    <p>Costo de la visita <span style="font-weight:400;color:var(--text2);font-size:14px">(pon 0 si es la medición de un centro de entretenimiento ya apartado)</span></p><input type="number" inputmode="numeric" id="v-costo" value="${L.costo}" min="0" step="50" aria-label="Costo de la visita en pesos">
+    <p>Costo de la visita <span style="font-weight:400;color:var(--text2);font-size:14px">($1,500 en cocinas y centros de entretenimiento; cámbialo solo en casos especiales)</span></p><input type="number" inputmode="numeric" id="v-costo" value="${L.costo}" min="0" step="50" aria-label="Costo de la visita en pesos">
     <p style="font-weight:400;color:var(--text2);font-size:14px">Van el Ing. Daniel García y el Arq. Omar.</p>
     <div class="fila-b"><button class="btn sec" data-cerrar>Cancelar</button><button class="btn" id="g-agendo">Guardar visita</button></div></section>`;
   if(panel === "gano") h += `<section class="card panel"><p>¿En cuánto cerró la cocina?</p><input type="number" inputmode="numeric" id="v-monto" placeholder="Monto en pesos">
